@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWR HF7 – Workout Generatoren</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1a1a2e; color: #eee; padding: 2rem; max-width: 900px; margin: 0 auto; min-height: 100vh; }
+  h1 { font-size: 1.8rem; color: white; margin-bottom: 0.3rem; }
+  .subtitle { color: #aaa; margin-bottom: 2rem; font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+  .card { background: #16213e; border-radius: 12px; padding: 1.4rem; border: 1px solid #0f3460; text-decoration: none; color: white; transition: transform 0.15s, box-shadow 0.15s; display: block; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); border-color: #3498db; }
+  .card-nr { font-size: 2rem; margin-bottom: 0.5rem; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 0.4rem; color: #3498db; }
+  .card p { font-size: 0.85rem; color: #aaa; margin: 0; line-height: 1.5; }
+  .badge { display: inline-block; background: #27ae60; color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; margin-top: 0.6rem; }
+  .badge.blue { background: #3498db; }
+  footer { text-align: center; color: #555; margin-top: 3rem; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+  <h1>🏋️ BWR HF7 – Workout Generatoren</h1>
+  <p class="subtitle">Klicke auf eine Karte um endlos neue, zufällige Klausur-Aufgaben zu generieren. Alle Aufgaben lassen sich ausdrucken und selbst prüfen.</p>
+
+  <div class="grid">
+
+    <a class="card" href="1_Generator_Ergebnistabelle_Abgrenzung.html">
+      <div class="card-nr">📊</div>
+      <h2>1 – Ergebnistabelle & Abgrenzung</h2>
+      <p>Vollständige 9-Spalten-Ergebnistabelle (RECHNUNGSKREIS I + II) mit Abgrenzungsrechnung, Anderskosten und Zusatzkosten.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="2_Generator_BAB_Betriebsabrechnungsbogen.html">
+      <div class="card-nr">📋</div>
+      <h2>2 – BAB (Betriebsabrechnungsbogen)</h2>
+      <p>Verteilung von Gemeinkosten auf 4 Kostenstellen (Material, Fertigung, Verwaltung, Vertrieb) nach verschiedenen Schlüsseln.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="3_Generator_Kalkulatorische_Kosten.html">
+      <div class="card-nr">🔢</div>
+      <h2>3 – Kalkulatorische Kosten</h2>
+      <p>Kalk. AfA (Anderskosten), kalk. Unternehmerlohn & kalk. Zinsen (Zusatzkosten) berechnen und einordnen.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="4_Generator_Kostentraeger_Zuschlagskalkulation.html">
+      <div class="card-nr">🏭</div>
+      <h2>4 – Zuschlagskalkulation</h2>
+      <p>Vollständiges Kalkulationsschema vom Fertigungsmaterial bis hin zum Listenverkaufspreis mit MGK, FGK, VwGK, VtGK.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="5_Generator_Vorwaerts_Rueckwaertskalkulation.html">
+      <div class="card-nr">🔄</div>
+      <h2>5 – Vor- & Rückwärtskalkulation</h2>
+      <p>Vollständige Handelskalkulation – Einkauf (LEP → Bezugspreis) und Verkauf (Bezugspreis → LVP), plus Rückwärtsrechnung.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="6_Generator_Deckungsbeitrag_BreakEven.html">
+      <div class="card-nr">📈</div>
+      <h2>6 – Deckungsbeitrag & Break-Even</h2>
+      <p>Stückdeckungsbeitrag, Gesamtdeckungsbeitrag, Betriebsergebnis und Break-Even-Point für 2 Produkte berechnen.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="7_Generator_Optimale_Losgroesse.html">
+      <div class="card-nr">📦</div>
+      <h2>7 – Optimale Losgröße</h2>
+      <p>x<sub>opt</sub> mit der Andler-Formel berechnen und in der Kostenvergleichstabelle (Rüstkosten vs. Lagerkosten) überprüfen.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="8_Generator_Ergebnistabelle_7Spalten.html">
+      <div class="card-nr">📄</div>
+      <h2>8 – Ergebnistabelle (7 Spalten)</h2>
+      <p>Ergebnistabelle <em>ohne</em> Kostenrechnerische Korrekturen – für Aufgaben ohne Zusatzinformationen. FIBU + Neutrales Ergebnis + Betriebsergebnis.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="9_Generator_Kostentraegerzeitrechnung.html">
+      <div class="card-nr">⏱️</div>
+      <h2>9 – Kostenträgerzeitrechnung</h2>
+      <p>IHK-Formular: Istkosten vs. Normalkosten, Über-/Unterdeckung, IST-Gewinn vs. geplanter Gewinn und Abweichung vom Gewinnziel.</p>
+      <span class="badge">✔ Fertig</span>
+    </a>
+
+    <a class="card" href="10_Mega_Klausur_BAB_Komplett.html" style="border-color:#f39c12;">
+      <div class="card-nr">🏆</div>
+      <h2 style="color:#f39c12;">10 – MEGA-KLAUSUR (Komplett)</h2>
+      <p>Vollständige Klausur-Aufgabe: <strong>Teil A</strong> Ergebnistabelle → <strong>Teil B</strong> BAB mit Zuschlagssätzen → <strong>Teil C</strong> Zeitrechnung. Werte fließen automatisch!</p>
+      <span class="badge blue">⭐ Klausur-Vorbereitung</span>
+    </a>
+
+    <a class="card" href="11_Generator_Ultimate_Pruefungs_Trainer.html" style="border-color:#27ae60; background: #0a2e1c; border-width: 2px;">
+      <div class="card-nr">🥇</div>
+      <h2 style="color:#2ecc71;">11 – ULTIMATE PRÜFUNGS-TRAINER</h2>
+      <p>Der ultimative 7-Phasen-Trainer: <strong>Ergebnistabelle → BAB → Kostenträgerblatt → Plankosten → Stückrechnung → Zeitrechnung → Produkt-Erfolgsanalyse (A & B).</strong></p>
+      <span class="badge" style="background:#2ecc71;">🏆 Top Empfehlung</span>
+    </a>
+
+  </div>
+
+  <footer>BWR HF7 Workout Generatoren – Alle Aufgaben druckbar, lösungsgestützt und endlos zufällig</footer>
+</body>
+</html>

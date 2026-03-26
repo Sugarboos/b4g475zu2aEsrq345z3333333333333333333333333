@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout: Kalkulatorische Kosten</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; color: #2c3e50; padding: 1rem; max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; color: #2c3e50; }
+  .container { background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem; }
+  .text-box { background: #ecf0f1; border-left: 4px solid #3498db; padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 1rem; }
+  th, td { border: 1px solid black; padding: 5px 8px; vertical-align: middle; }
+  th { background: #f2f4f4; font-weight: bold; text-align: center; }
+  .text-left { text-align: left !important; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .shaded { background: #eaeded; font-weight: bold; }
+  input[type="text"] { width: 100%; border: none; background: transparent; text-align: right; font-family: monospace; font-size: 0.9rem; padding: 2px; box-sizing: border-box; }
+  input[type="text"]:focus { outline: 1px solid #3498db; background: #fdfefe; }
+  .correct { background: #e8f8f5 !important; color: #1e8449; font-weight: bold; border-bottom: 2px solid #27ae60 !important; }
+  .incorrect { background: #fceceb !important; color: #c0392b; font-weight: bold; border-bottom: 2px solid #e74c3c !important; }
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  button { color: white; border: none; padding: 9px 18px; font-size: 0.95rem; border-radius: 4px; cursor: pointer; }
+  button:hover { opacity: 0.88; }
+  .btn-gen { background: #3498db; }
+  .btn-check { background: #f39c12; }
+  .btn-sol { background: #27ae60; }
+  .btn-print { background: #95a5a6; }
+  .section-title { font-weight: bold; font-size: 1rem; margin: 1.5rem 0 0.5rem; color: #2c3e50; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  @media print {
+    @page { size: portrait; margin: 1.2cm; }
+    body { background: white; padding: 0; font-size: 10pt; }
+    .container { box-shadow: none; padding: 0; margin-bottom: 1rem; }
+    h1 { font-size: 13pt; }
+    .button-group { display: none !important; }
+    input[type="text"] { border-bottom: 1px dotted #999; font-size: 10pt; color: black !important; }
+    .text-box { background: transparent; border-left: 2px solid #999; font-size: 10pt; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Kalkulatorische Kosten – Workout Generator</h1>
+
+  <div class="text-box" id="situation-text">
+    Die <strong id="s_firma">Bergmann Werkzeug GmbH</strong> berechnet ihre kalkulatorischen Kosten für das laufende Geschäftsjahr.
+    Der Inhaber erhält kein Gehalt; ein vergleichbarer Geschäftsführer würde <strong><span id="s_ulohn"></span> EUR/Jahr</strong> kosten.
+    Das Eigenkapital beträgt <strong><span id="s_ek"></span> EUR</strong>, der kalkulatorische Zinssatz <strong><span id="s_zsatz"></span> %</strong> p.a.
+  </div>
+
+  <!-- TEIL A: Kalk. AfA -->
+  <div class="section-title">Teil A – Kalkulatorische Abschreibungen (Anderskosten)</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="text-left" style="width:18%">Anlage</th>
+        <th>Anschaffungs-<br>kosten (AK)</th>
+        <th>Wiederbeschaffungs-<br>wert (WBW)</th>
+        <th>Nutzungs-<br>dauer</th>
+        <th>GuV-AfA/Jahr<br>(AK ÷ ND)</th>
+        <th>Kalk. AfA/Jahr<br>(WBW ÷ ND)</th>
+        <th>Differenz<br>(Kalk – GuV)</th>
+        <th>Art</th>
+      </tr>
+    </thead>
+    <tbody id="afa-body"></tbody>
+    <tfoot>
+      <tr class="shaded">
+        <td class="text-left">Summe</td><td></td><td></td><td></td>
+        <td><input type="text" id="sum_guv_afa"></td>
+        <td><input type="text" id="sum_kalk_afa"></td>
+        <td><input type="text" id="sum_diff_afa"></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- TEIL B: Kalk. Unternehmerlohn -->
+  <div class="section-title">Teil B – Kalkulatorischer Unternehmerlohn (Zusatzkosten)</div>
+  <table>
+    <thead><tr><th class="text-left">Zeitraum</th><th>Berechnung</th><th>Betrag (EUR)</th></tr></thead>
+    <tbody>
+      <tr><td>Pro Monat</td><td class="text-center">gegeben</td><td class="text-right"><span id="b_ulohn_m"></span></td></tr>
+      <tr><td>Pro Quartal (3 Monate)</td><td><input type="text" id="b_ulohn_q_r"></td><td><input type="text" id="b_ulohn_q"></td></tr>
+      <tr><td>Pro Jahr (12 Monate)</td><td><input type="text" id="b_ulohn_j_r"></td><td><input type="text" id="b_ulohn_j"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- TEIL C: Kalk. Zinsen -->
+  <div class="section-title">Teil C – Kalkulatorische Zinsen (Zusatzkosten)</div>
+  <table>
+    <thead><tr><th class="text-left" style="width:60%">Position</th><th>Betrag (EUR)</th></tr></thead>
+    <tbody>
+      <tr><td>Eigenkapital (betriebsnotwendig)</td><td class="text-right"><span id="c_ek"></span></td></tr>
+      <tr><td>Fremdkapital (nicht relevant für kalk. Zinsen)</td><td class="text-right"><span id="c_fk"></span></td></tr>
+      <tr><td>Zinssatz p.a.</td><td class="text-right"><span id="c_zsatz"></span> %</td></tr>
+      <tr><td>Kalk. Zinsen p.a. (= EK × Zinssatz)</td><td><input type="text" id="c_zins_j"></td></tr>
+      <tr><td>Kalk. Zinsen pro Monat (÷ 12)</td><td><input type="text" id="c_zins_m"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- TEIL D: Gesamtübersicht -->
+  <div class="section-title">Teil D – Gesamtübersicht kalk. Kosten (pro Jahr)</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="text-left">Position</th>
+        <th>GuV-Aufwand p.a.</th>
+        <th>Kalk. Kosten p.a.</th>
+        <th>Differenz</th>
+        <th>Art (Anders-/ Zusatzkosten)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Abschreibungen</td>
+        <td><input type="text" id="d_guv_afa"></td>
+        <td><input type="text" id="d_kalk_afa"></td>
+        <td><input type="text" id="d_diff_afa"></td>
+        <td><input type="text" id="d_art_afa" placeholder="Anderskosten / -erlös"></td>
+      </tr>
+      <tr>
+        <td>Unternehmerlohn</td>
+        <td class="text-center" style="color:#999;font-style:italic;">0 (kein GuV-Aufwand)</td>
+        <td><input type="text" id="d_kalk_ul"></td>
+        <td><input type="text" id="d_diff_ul"></td>
+        <td><input type="text" id="d_art_ul" placeholder="Zusatzkosten"></td>
+      </tr>
+      <tr>
+        <td>Zinsen</td>
+        <td class="text-center" style="color:#999;font-style:italic;">0 (kein GuV-Aufwand)*</td>
+        <td><input type="text" id="d_kalk_zins"></td>
+        <td><input type="text" id="d_diff_zins"></td>
+        <td><input type="text" id="d_art_zins" placeholder="Zusatzkosten"></td>
+      </tr>
+      <tr class="shaded">
+        <td>Summe kalk. Kosten p.a.</td>
+        <td><input type="text" id="d_sum_guv"></td>
+        <td><input type="text" id="d_sum_kalk"></td>
+        <td></td><td></td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.8rem;color:#777;">* In dieser Vereinfachung: keine Bankzinsen in der GuV gebucht.</p>
+
+  <div class="button-group">
+    <button class="btn-gen" onclick="generate()">🔄 Neue Zahlen</button>
+    <button class="btn-check" onclick="check()">✅ Eingaben prüfen</button>
+    <button class="btn-sol" onclick="solve()">👁️ Lösungen einfügen</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+  </div>
+</div>
+
+<script>
+const fmt = v => new Intl.NumberFormat('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v);
+const fmt0 = v => new Intl.NumberFormat('de-DE').format(v);
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+
+const firmen = ['Bergmann Werkzeug GmbH','Schneider Elektrotechnik OHG','Kreuzfeld Möbel OHG','Allfit Sportartikel GmbH','Hanna Präzision KG','Weber Maschinenbau OHG'];
+const anlagen = ['Drehmaschine','Gabelstapler','Montageanlage','Transportfahrzeug','Schweißroboter','CNC-Fräse','Hydraulikpresse','Lagersystem'];
+
+let sol = {};
+
+function generate() {
+  document.querySelectorAll('input').forEach(i => { i.value=''; i.classList.remove('correct','incorrect'); });
+  sol = {};
+
+  // Firma
+  const firma = firmen[ri(0,firmen.length-1)];
+  document.getElementById('s_firma').innerText = firma;
+
+  // Teil A: 3 Anlagen
+  const selectedAnlagen = [...anlagen].sort(()=>Math.random()-0.5).slice(0,3);
+  const tbody = document.getElementById('afa-body');
+  tbody.innerHTML = '';
+
+  let sumGuvAfa=0, sumKalkAfa=0, sumDiff=0;
+  const rowData = [];
+
+  selectedAnlagen.forEach((name, i) => {
+    const nd = ri(4,12);
+    const ak = ri(20,300)*1000;
+    // WBW meist höher (Inflation), manchmal gleich, selten tiefer
+    const wbwFactor = [0.8, 1.0, 1.0, 1.1, 1.2, 1.25, 1.5][ri(0,6)];
+    const wbw = Math.round(ak * wbwFactor / 1000) * 1000;
+    const guvAfa = Math.round(ak/nd);
+    const kalkAfa = Math.round(wbw/nd);
+    const diff = kalkAfa - guvAfa;
+    const art = diff > 0 ? 'Anderskosten' : diff < 0 ? 'Anderserlös' : 'keine Differenz';
+    sumGuvAfa += guvAfa; sumKalkAfa += kalkAfa; sumDiff += diff;
+    rowData.push({name, ak, wbw, nd, guvAfa, kalkAfa, diff, art});
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${name}</td>
+      <td class="text-right">${fmt0(ak)}</td>
+      <td class="text-right">${fmt0(wbw)}</td>
+      <td class="text-center">${nd} Jahre</td>
+      <td><input type="text" id="a${i}_guv"></td>
+      <td><input type="text" id="a${i}_kalk"></td>
+      <td><input type="text" id="a${i}_diff"></td>
+      <td><input type="text" id="a${i}_art" style="text-align:center;"></td>`;
+    tbody.appendChild(tr);
+
+    sol[`a${i}_guv`] = fmt0(guvAfa);
+    sol[`a${i}_kalk`] = fmt0(kalkAfa);
+    sol[`a${i}_diff`] = (diff>=0?'+':'')+fmt0(diff);
+    sol[`a${i}_art`] = art;
+  });
+
+  sol['sum_guv_afa'] = fmt0(sumGuvAfa);
+  sol['sum_kalk_afa'] = fmt0(sumKalkAfa);
+  sol['sum_diff_afa'] = (sumDiff>=0?'+':'')+fmt0(sumDiff);
+
+  // Teil B: Unternehmerlohn
+  const ulohnM = ri(30,90)*100;
+  const ulohnQ = ulohnM*3;
+  const ulohnJ = ulohnM*12;
+  document.getElementById('s_ulohn').innerText = fmt0(ulohnJ);
+  document.getElementById('b_ulohn_m').innerText = fmt0(ulohnM);
+  sol['b_ulohn_q_r'] = `${fmt0(ulohnM)} × 3`;
+  sol['b_ulohn_q'] = fmt0(ulohnQ);
+  sol['b_ulohn_j_r'] = `${fmt0(ulohnM)} × 12`;
+  sol['b_ulohn_j'] = fmt0(ulohnJ);
+
+  // Teil C: Zinsen
+  const ek = ri(400,1500)*1000;
+  const fk = ri(100,500)*1000;
+  const zsatz = ri(3,8);
+  const zinsJ = Math.round(ek*zsatz/100);
+  const zinsM = Math.round(zinsJ/12);
+  document.getElementById('s_ek').innerText = fmt0(ek);
+  document.getElementById('s_zsatz').innerText = zsatz;
+  document.getElementById('c_ek').innerText = fmt0(ek);
+  document.getElementById('c_fk').innerText = fmt0(fk);
+  document.getElementById('c_zsatz').innerText = zsatz;
+  sol['c_zins_j'] = fmt0(zinsJ);
+  sol['c_zins_m'] = fmt0(zinsM);
+
+  // Teil D
+  const diffAfa = sumKalkAfa - sumGuvAfa;
+  sol['d_guv_afa'] = fmt0(sumGuvAfa);
+  sol['d_kalk_afa'] = fmt0(sumKalkAfa);
+  sol['d_diff_afa'] = (diffAfa>=0?'+':'')+fmt0(diffAfa);
+  sol['d_art_afa'] = diffAfa>0?'Anderskosten':diffAfa<0?'Anderserlös':'keine Differenz';
+  sol['d_kalk_ul'] = fmt0(ulohnJ);
+  sol['d_diff_ul'] = '+'+fmt0(ulohnJ);
+  sol['d_art_ul'] = 'Zusatzkosten';
+  sol['d_kalk_zins'] = fmt0(zinsJ);
+  sol['d_diff_zins'] = '+'+fmt0(zinsJ);
+  sol['d_art_zins'] = 'Zusatzkosten';
+  sol['d_sum_guv'] = fmt0(sumGuvAfa);
+  sol['d_sum_kalk'] = fmt0(sumKalkAfa+ulohnJ+zinsJ);
+}
+
+function check() {
+  document.querySelectorAll('input').forEach(inp => {
+    inp.classList.remove('correct','incorrect');
+    const s = (sol[inp.id]||'').replace(/\s/g,'');
+    const u = inp.value.trim().replace(/\s/g,'');
+    if (!s) { if (!u) inp.classList.add('correct'); else inp.classList.add('incorrect'); }
+    else { inp.classList.add(u===s?'correct':'incorrect'); }
+  });
+}
+
+function solve() {
+  document.querySelectorAll('input').forEach(inp => {
+    if (sol[inp.id] !== undefined) inp.value = sol[inp.id];
+    inp.classList.remove('incorrect'); inp.classList.add('correct');
+  });
+}
+
+generate();
+</script>
+</body>
+</html>

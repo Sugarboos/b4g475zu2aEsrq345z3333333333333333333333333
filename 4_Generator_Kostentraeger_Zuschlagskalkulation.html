@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout: Zuschlagskalkulation</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; color: #2c3e50; padding: 1rem; max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+  .container { background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem; }
+  .text-box { background: #ecf0f1; border-left: 4px solid #3498db; padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 1rem; }
+  th, td { border: 1px solid black; padding: 6px 10px; vertical-align: middle; }
+  th { background: #f2f4f4; font-weight: bold; text-align: center; }
+  .label { font-weight: 500; }
+  .indent { padding-left: 26px; color: #444; }
+  .shaded { background: #eaeded; font-weight: bold; }
+  .total { background: #d5f5e3; font-weight: bold; }
+  input[type="text"] { width:100%; border: none; background: transparent; text-align: right; font-family: monospace; font-size: 0.9rem; box-sizing: border-box; padding: 2px; }
+  input[type="text"]:focus { outline: 1px solid #3498db; background: #fdfefe; }
+  .correct { background: #e8f8f5 !important; color: #1e8449; font-weight: bold; border-bottom: 2px solid #27ae60 !important; }
+  .incorrect { background: #fceceb !important; color: #c0392b; font-weight: bold; border-bottom: 2px solid #e74c3c !important; }
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  button { color: white; border: none; padding: 9px 18px; font-size: 0.95rem; border-radius: 4px; cursor: pointer; }
+  button:hover { opacity: 0.88; }
+  .btn-gen { background: #3498db; } .btn-check { background: #f39c12; } .btn-sol { background: #27ae60; } .btn-print { background: #95a5a6; }
+  @media print {
+    @page { size: portrait; margin: 1.2cm; }
+    body { background: white; padding: 0; font-size: 10pt; }
+    .container { box-shadow: none; padding: 0; }
+    .button-group { display: none !important; }
+    input[type="text"] { border-bottom: 1px dotted #999; color: black !important; }
+    .text-box { background: transparent; border-left: 2px solid #999; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Kostenträgerstückrechnung – Zuschlagskalkulation</h1>
+
+  <div class="text-box">
+    Die <strong id="s_firma">Allfit GmbH</strong> produziert das Produkt <em id="s_produkt">„Sportgerät X"</em>.
+    Der Fertigungsmaterialeinsatz beträgt <strong><span id="s_fm"></span> EUR</strong>, die Fertigungslöhne <strong><span id="s_fl"></span> EUR</strong> pro Stück.
+    Verwenden Sie die unten angegebenen Zuschlagssätze aus dem BAB, um das vollständige Kalkulationsschema auszufüllen.
+  </div>
+
+  <!-- Zuschlagssätze (gegeben) -->
+  <table>
+    <thead><tr><th colspan="2">Gegebene Zuschlagssätze (aus dem BAB)</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Materialgemeinkosten-Zuschlag (MGK)</td><td class="text-right"><span id="p_mgk"></span> %</td></tr>
+      <tr><td class="label">Fertigungsgemeinkosten-Zuschlag (FGK)</td><td class="text-right"><span id="p_fgk"></span> %</td></tr>
+      <tr><td class="label">Verwaltungsgemeinkosten-Zuschlag (VwGK)</td><td class="text-right"><span id="p_vwgk"></span> %</td></tr>
+      <tr><td class="label">Vertriebsgemeinkosten-Zuschlag (VtGK)</td><td class="text-right"><span id="p_vtgk"></span> %</td></tr>
+      <tr><td class="label">Sondereinzelkosten Fertigung (SEF)</td><td class="text-right"><span id="p_sef"></span> EUR / Stück</td></tr>
+      <tr><td class="label">Sondereinzelkosten Vertrieb (SEV)</td><td class="text-right"><span id="p_sev"></span> EUR / Stück</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Kalkulationsschema -->
+  <table>
+    <thead><tr><th class="text-left" style="width:65%">Position</th><th style="width:25%">Berechnung</th><th style="width:10%">EUR/Stück</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Fertigungsmaterial (FM)</td><td class="text-center">– gegeben –</td><td class="text-right"><span id="v_fm"></span></td></tr>
+      <tr><td class="indent">+ Materialgemeinkosten (MGK)</td><td><input type="text" id="v_mgk_r"></td><td><input type="text" id="v_mgk"></td></tr>
+      <tr class="shaded"><td class="label">= Materialkosten</td><td></td><td><input type="text" id="v_matk"></td></tr>
+      <tr><td class="label">Fertigungslöhne (FL)</td><td class="text-center">– gegeben –</td><td class="text-right"><span id="v_fl"></span></td></tr>
+      <tr><td class="indent">+ Fertigungsgemeinkosten (FGK)</td><td><input type="text" id="v_fgk_r"></td><td><input type="text" id="v_fgk"></td></tr>
+      <tr><td class="indent">+ Sondereinzelkosten Fertigung (SEF)</td><td class="text-center">– gegeben –</td><td class="text-right"><span id="v_sef"></span></td></tr>
+      <tr class="shaded"><td class="label">= Fertigungskosten</td><td></td><td><input type="text" id="v_fertk"></td></tr>
+      <tr class="total"><td class="label">= Herstellkosten (HK)</td><td></td><td><input type="text" id="v_hk"></td></tr>
+      <tr><td class="indent">+ Verwaltungsgemeinkosten (VwGK)</td><td><input type="text" id="v_vwgk_r"></td><td><input type="text" id="v_vwgk"></td></tr>
+      <tr><td class="indent">+ Vertriebsgemeinkosten (VtGK)</td><td><input type="text" id="v_vtgk_r"></td><td><input type="text" id="v_vtgk"></td></tr>
+      <tr><td class="indent">+ Sondereinzelkosten Vertrieb (SEV)</td><td class="text-center">– gegeben –</td><td class="text-right"><span id="v_sev"></span></td></tr>
+      <tr class="total"><td class="label" style="background:#2c3e50;color:white;">= Selbstkosten (SK)</td><td style="background:#2c3e50;"></td><td style="background:#2c3e50;"><input type="text" id="v_sk" style="color:white;"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Gewinn & Preis -->
+  <table>
+    <thead><tr><th colspan="3">Von den Selbstkosten zum Verkaufspreis</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Selbstkosten / Stück</td><td></td><td class="text-right"><span id="q_sk"></span></td></tr>
+      <tr><td class="label indent">+ Gewinnzuschlag</td><td class="text-right"><span id="q_gzs"></span> %</td><td><input type="text" id="q_gew"></td></tr>
+      <tr class="shaded"><td class="label">= Barverkaufspreis (netto)</td><td></td><td><input type="text" id="q_bvp"></td></tr>
+      <tr><td class="label indent">+ Kundenskonto</td><td class="text-right"><span id="q_sko_p"></span> %</td><td><input type="text" id="q_sko"></td></tr>
+      <tr class="shaded"><td class="label">= Zielverkaufspreis</td><td></td><td><input type="text" id="q_zvp"></td></tr>
+      <tr><td class="label indent">+ Kundenrabatt</td><td class="text-right"><span id="q_rab_p"></span> %</td><td><input type="text" id="q_rab"></td></tr>
+      <tr class="total"><td class="label">= Listenverkaufspreis (netto)</td><td></td><td><input type="text" id="q_lvp"></td></tr>
+    </tbody>
+  </table>
+
+  <div class="button-group">
+    <button class="btn-gen" onclick="generate()">🔄 Neue Zahlen</button>
+    <button class="btn-check" onclick="check()">✅ Eingaben prüfen</button>
+    <button class="btn-sol" onclick="solve()">👁️ Lösungen einfügen</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+  </div>
+</div>
+
+<script>
+const fmt = (v,d=2) => new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const firmen = ['Allfit GmbH','Bergmann Werkzeug GmbH','Schneider OHG','Weber Maschinenbau AG','Kreuzfeld Möbel GmbH'];
+const produkte = ['„Sportgerät X"','„Werkzeugset Premium"','„Montagebaugruppe A"','„Büromöbel Comfort"','„Maschinenteil Z-7"'];
+let sol = {};
+
+function generate() {
+  document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('correct','incorrect');});
+  sol={};
+
+  const firma = firmen[ri(0,firmen.length-1)];
+  const produkt = produkte[ri(0,produkte.length-1)];
+  document.getElementById('s_firma').innerText = firma;
+  document.getElementById('s_produkt').innerText = produkt;
+
+  const fm = ri(10,60)*10;
+  const fl = ri(10,50)*10;
+  const pMGK = ri(5,25);
+  const pFGK = ri(30,120);
+  const pVwGK = ri(5,20);
+  const pVtGK = ri(5,20);
+  const sef = ri(0,2)*5; // sometimes 0
+  const sev = ri(0,2)*5;
+  const pGew = ri(10,30);
+  const pSko = [1,2,2,3][ri(0,3)];
+  const pRab = [5,10,10,15,20][ri(0,4)];
+
+  const mgk = fm*pMGK/100;
+  const matk = fm+mgk;
+  const fgk = fl*pFGK/100;
+  const fertk = fl+fgk+sef;
+  const hk = matk+fertk;
+  const vwgk = hk*pVwGK/100;
+  const vtgk = hk*pVtGK/100;
+  const sk = hk+vwgk+vtgk+sev;
+  const gew = sk*pGew/100;
+  const bvp = sk+gew;
+  // Rückwärtsrechnung: ZVP × (1 - sko/100) = BVP → ZVP = BVP/(1-sko/100)
+  const zvp = bvp/(1-pSko/100);
+  // LVP × (1 - rab/100) = ZVP → LVP = ZVP/(1-rab/100)
+  const lvp = zvp/(1-pRab/100);
+
+  // Fill given values
+  ['s_fm','v_fm'].forEach(id=>document.getElementById(id).innerText=fmt(fm));
+  ['s_fl','v_fl'].forEach(id=>document.getElementById(id).innerText=fmt(fl));
+  document.getElementById('p_mgk').innerText=pMGK;
+  document.getElementById('p_fgk').innerText=pFGK;
+  document.getElementById('p_vwgk').innerText=pVwGK;
+  document.getElementById('p_vtgk').innerText=pVtGK;
+  ['p_sef','v_sef'].forEach(id=>document.getElementById(id).innerText=fmt(sef));
+  ['p_sev','v_sev'].forEach(id=>document.getElementById(id).innerText=fmt(sev));
+  document.getElementById('q_gzs').innerText=pGew;
+  document.getElementById('q_sko_p').innerText=pSko;
+  document.getElementById('q_rab_p').innerText=pRab;
+
+  // Solutions
+  sol['v_mgk_r'] = `${fmt(fm)} × ${pMGK}%`;
+  sol['v_mgk'] = fmt(mgk);
+  sol['v_matk'] = fmt(matk);
+  sol['v_fgk_r'] = `${fmt(fl)} × ${pFGK}%`;
+  sol['v_fgk'] = fmt(fgk);
+  sol['v_fertk'] = fmt(fertk);
+  sol['v_hk'] = fmt(hk);
+  sol['v_vwgk_r'] = `${fmt(hk)} × ${pVwGK}%`;
+  sol['v_vwgk'] = fmt(vwgk);
+  sol['v_vtgk_r'] = `${fmt(hk)} × ${pVtGK}%`;
+  sol['v_vtgk'] = fmt(vtgk);
+  sol['v_sk'] = fmt(sk);
+  document.getElementById('q_sk').innerText = fmt(sk);
+  sol['q_gew'] = fmt(gew);
+  sol['q_bvp'] = fmt(bvp);
+  sol['q_sko'] = fmt(zvp-bvp);
+  sol['q_zvp'] = fmt(zvp);
+  sol['q_rab'] = fmt(lvp-zvp);
+  sol['q_lvp'] = fmt(lvp);
+}
+
+function check() {
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.classList.remove('correct','incorrect');
+    if (!sol[inp.id]) { if (!inp.value.trim()) inp.classList.add('correct'); else inp.classList.add('incorrect'); return; }
+    // Flexible number comparison: strip whitespace, compare formatted values
+    const normalize = s => s.replace(/\s/g,'');
+    inp.classList.add(normalize(inp.value)===normalize(sol[inp.id])?'correct':'incorrect');
+  });
+}
+
+function solve() {
+  document.querySelectorAll('input').forEach(inp=>{
+    if(sol[inp.id]!==undefined) inp.value=sol[inp.id];
+    inp.classList.remove('incorrect'); inp.classList.add('correct');
+  });
+}
+generate();
+</script>
+</body>
+</html>

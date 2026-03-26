@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Prüfungs-Trainer (6-Phasen-Klausur)</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #34495e;
+      --accent: #3498db;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --border: #dee2e6;
+    }
+
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.4; color: var(--dark); background-color: #f0f2f5; margin: 0; padding: 20px; font-size: 13px; }
+    .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+    header { border-bottom: 3px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-end; }
+    h1 { margin: 0; color: var(--primary); font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+    h2 { background: var(--secondary); color: white; padding: 8px 15px; font-size: 16px; border-radius: 4px; margin-top: 30px; margin-bottom: 15px; display: flex; justify-content: space-between; }
+    h3 { font-size: 14px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-top: 20px; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: white; table-layout: fixed; }
+    th, td { border: 1px solid #ccc; padding: 6px 4px; text-align: center; overflow: hidden; }
+    th { background-color: #f2f2f2; font-weight: bold; font-size: 12px; }
+    .t-left { text-align: left; padding-left: 10px; }
+    .t-right { text-align: right; padding-right: 10px; }
+    .thick-right { border-right: 3px solid var(--primary); }
+    .dark-row { background-color: #f9f9f9; }
+    .neutral-row { background-color: #fff4e6; }
+    .korr-row { background-color: #e7f5ff; }
+
+    input { width: 90%; padding: 4px; border: 1px solid #bdc3c7; border-radius: 3px; text-align: right; font-family: inherit; font-size: 13px; }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+    .correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+    .incorrect { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+
+    .step { display: none; font-size: 10px; color: #7f8c8d; margin-top: 2px; font-style: italic; border-top: 1px dashed #bdc3c7; padding-top: 2px; text-align: center; }
+    .show-steps .step { display: block; }
+
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .btn-gen { background-color: var(--primary); color: white; }
+    .btn-gen:hover { background-color: #1a252f; }
+    .btn-check { background-color: var(--accent); color: white; }
+    .btn-check:hover { background-color: #2980b9; }
+    .btn-sol { background-color: #bcbcbc; color: white; }
+    .btn-sol:hover { background-color: #a0a0a0; }
+    .btn-active { background-color: var(--success) !important; transform: scale(0.98); }
+
+    .info-box { background: #e8f4fd; border-left: 5px solid var(--accent); padding: 15px; margin-bottom: 20px; border-radius: 4px; font-size: 13px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    @media print {
+      .btn-group, .step, .no-print { display: none !important; }
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; border: none; width: 100%; max-width: none; }
+      h2 { background: #eee; color: black; border: 1px solid #ccc; }
+      th { background-color: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏆 Ultimate Prüfungs-Trainer</h1>
+        <div style="color: #666; font-size: 13px; margin-top: 5px;">M. Reuter Schreibgeräte OHG — Kompletter Durchlauf (6 Phasen)</div>
+      </div>
+      <div class="btn-group no-print">
+        <button class="btn-gen" onclick="generate()">🆕 Neue Komplett-Klausur</button>
+        <button id="btn-toggle-steps" class="btn-sol" onclick="toggleSteps()">📝 Rechenwege anzeigen</button>
+        <button class="btn-check" onclick="checkAll()">✅ Alles prüfen</button>
+        <button class="btn-sol" onclick="solveAll()">💡 Alle Lösungen</button>
+      </div>
+    </header>
+
+    <div class="info-box no-print">
+      <strong>Anleitung:</strong> Dieser Trainer simuliert eine vollständige 6-seitige IHK-Prüfung. 
+      Die Werte fließen logisch von Phase 1 bis Phase 6. Nutze die "Rechenwege", um die Herleitung der Werte zu verstehen.
+    </div>
+
+    <!-- DATENFLUSS-LEGENDE -->
+    <div class="info-box no-print" style="background:#fff3cd; border-color:#ffeeba;">
+      <h3 style="margin-top:0; border:none; color:#856404;">🔗 Der Prozent-Fahrplan (Wichtig für das Verständnis!)</h3>
+      <table style="margin-bottom:0; background:none; border:none;">
+        <tr style="border:none;">
+          <td style="border:none; padding:5px; text-align:left;"><strong>Phase 2 (BAB):</strong></td>
+          <td style="border:none; padding:5px; text-align:left;">Hier berechnest du deine <strong>Normal-Zuschlagssätze</strong> (z.B. 10%, 150%).</td>
+        </tr>
+        <tr style="border:none;">
+          <td style="border:none; padding:5px; text-align:left;"><strong>Phase 4 & 5:</strong></td>
+          <td style="border:none; padding:5px; text-align:left;">Du benutzt <u>die gleichen</u> Sätze aus Phase 2 für die Planung und Angebote.</td>
+        </tr>
+        <tr style="border:none;">
+          <td style="border:none; padding:5px; text-align:left;"><strong>Phase 6:</strong></td>
+          <td style="border:none; padding:5px; text-align:left;">Du rechnest die "Normalkosten" mit den Sätzen aus <u>Phase 2</u>, berechnest aber <u>neue Ist-Sätze</u> für das 2. Quartal.</td>
+        </tr>
+        <tr style="border:none;">
+          <td style="border:none; padding:5px; text-align:left;"><strong>Phase 7:</strong></td>
+          <td style="border:none; padding:5px; text-align:left;">Du benutzt die <u>neuen Ist-Sätze aus Phase 6</u> zur Produktanalyse.</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- PHASE 1: ERGEBNISTABELLE -->
+    <h2>PHASE 1 — Ergebnistabelle (Abgrenzungsrechnung) <span>Basis für alles</span></h2>
+    <div class="info-grid">
+      <div id="konto-inf" style="font-size: 12px; line-height: 1.6;"></div>
+      <div id="zusatz-inf" style="background:#fff; border:1px solid #ddd; padding:10px; border-radius:4px;"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2" style="width: 180px;">Rechnungsposten</th>
+          <th colspan="2" class="thick-right">Rechnungskreis I (FIBU)</th>
+          <th colspan="4" class="thick-right">Abgrenzungsbereich (RK II)</th>
+          <th colspan="2">KLR-Bereich (RK II)</th>
+        </tr>
+        <tr>
+          <th>Aufwand</th>
+          <th class="thick-right">Ertrag</th>
+          <th>Untern. Aufw.</th>
+          <th>Untern. Ertr.</th>
+          <th>Korr. Aufw.</th>
+          <th class="thick-right">Korr. Ertr.</th>
+          <th>Kosten</th>
+          <th>Leistung</th>
+        </tr>
+      </thead>
+      <tbody id="bodyA"></tbody>
+      <tfoot>
+        <tr class="dark-row" style="font-weight: bold;">
+          <td class="t-left">Summen</td>
+          <td id="a_sf_a" class="t-right"></td>
+          <td id="a_sf_e" class="t-right thick-right"></td>
+          <td><input type="text" id="a_su_a"><div class="step" id="step_a_su_a"></div></td>
+          <td><input type="text" id="a_su_e"><div class="step" id="step_a_su_e"></div></td>
+          <td><input type="text" id="a_skr_a"><div class="step" id="step_a_skr_a"></div></td>
+          <td class="thick-right"><input type="text" id="a_skr_k"><div class="step" id="step_a_skr_k"></div></td>
+          <td><input type="text" id="a_skl_k"><div class="step" id="step_a_skl_k"></div></td>
+          <td><input type="text" id="a_skl_l"><div class="step" id="step_a_skl_l"></div></td>
+        </tr>
+        <tr style="font-weight: bold; color: var(--primary);">
+          <td class="t-left">Ergebnis (Saldo)</td>
+          <td colspan="2" class="thick-right" style="text-align:center;">
+             <input type="text" id="a_saldo_fibu" style="width:60%"><div class="step" id="step_a_saldo_fibu"></div>
+          </td>
+          <td colspan="2" style="text-align:center;">
+             <input type="text" id="a_saldo_ub" style="width:60%"><div class="step" id="step_a_saldo_ub"></div>
+          </td>
+          <td colspan="2" class="thick-right" style="text-align:center;">
+             <input type="text" id="a_saldo_kk" style="width:60%"><div class="step" id="step_a_saldo_kk"></div>
+          </td>
+          <td colspan="2" style="text-align:center;">
+             <input type="text" id="a_saldo_klr" style="width:60%"><div class="step" id="step_a_saldo_klr"></div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- PHASE 2: BAB -->
+    <h2>PHASE 2 — BAB (Berechnung der Zuschlagssätze) <span>Hier entstehen deine "Normal"-Prozente</span></h2>
+    <div id="bab-keys" style="margin-bottom:10px; font-style:italic;"></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:180px;">Gemeinkostenarten</th>
+          <th style="width:100px;">Summe EUR</th>
+          <th style="width:120px;">Verteilschlüssel</th>
+          <th>Material</th>
+          <th>Fertigung</th>
+          <th>Verwaltung</th>
+          <th>Vertrieb</th>
+        </tr>
+      </thead>
+      <tbody id="bodyB"></tbody>
+      <tfoot>
+        <tr class="dark-row" style="font-weight: bold;">
+          <td class="t-left">Summe Gemeinkosten</td>
+          <td id="b_sumklr" class="t-right"></td>
+          <td></td>
+          <td><input type="text" id="b_sum_m"><div class="step" id="step_b_sum_m"></div></td>
+          <td><input type="text" id="b_sum_f"><div class="step" id="step_b_sum_f"></div></td>
+          <td><input type="text" id="b_sum_v"><div class="step" id="step_b_sum_v"></div></td>
+          <td><input type="text" id="b_sum_vt"><div class="step" id="step_b_sum_vt"></div></td>
+        </tr>
+        <tr>
+          <td class="t-left">Zuschlagsgrundlage</td>
+          <td></td>
+          <td></td>
+          <td>Fert.-Material</td>
+          <td>Fert.-Lohn</td>
+          <td colspan="2">Herstellkosten des Umsatzes</td>
+        </tr>
+        <tr class="dark-row">
+          <td class="t-left">Wert in EUR (Basis)</td>
+          <td></td>
+          <td></td>
+          <td><input type="text" id="b_base_m"><div class="step" id="step_b_base_m"></div></td>
+          <td><input type="text" id="b_base_f"><div class="step" id="step_b_base_f"></div></td>
+          <td><input type="text" id="b_base_vw"><div class="step" id="step_b_base_vw"></div></td>
+          <td><input type="text" id="b_base_vt"><div class="step" id="step_b_base_vt"></div></td>
+        </tr>
+        <tr style="background:#e7f5ff; font-weight:bold;">
+          <td class="t-left">IST-Zuschlagssatz</td>
+          <td></td>
+          <td></td>
+          <td><input type="text" id="b_zs_m"><div class="step" id="step_b_zs_m"></div></td>
+          <td><input type="text" id="b_zs_f"><div class="step" id="step_b_zs_f"></div></td>
+          <td><input type="text" id="b_zs_v"><div class="step" id="step_b_zs_v"></div></td>
+          <td><input type="text" id="b_zs_vt"><div class="step" id="step_b_zs_vt"></div></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- PHASE 3: KOSTENTRÄGERBLATT (IST) -->
+    <h2>PHASE 3 — Kostenträgerblatt (Istkosten Q1) <span>Was hat uns die Produktion wirklich gekostet?</span></h2>
+    <table>
+      <tbody id="bodyC">
+        <tr><td class="t-left" style="width:300px;">Fertigungsmaterial (FM)</td><td class="t-right"><input type="text" id="c_fm"><div class="step" id="step_c_fm"></div></td></tr>
+        <tr><td class="t-left">+ Materialgemeinkosten (MGK)</td><td class="t-right"><input type="text" id="c_mgk"><div class="step" id="step_c_mgk"></div></td></tr>
+        <tr class="dark-row"><td>= Materialkosten</td><td class="t-right"><input type="text" id="c_matk"><div class="step" id="step_c_matk"></div></td></tr>
+        <tr><td colspan="2">&nbsp;</td></tr>
+        <tr><td class="t-left">Fertigungslöhne (FL)</td><td class="t-right"><input type="text" id="c_fl"><div class="step" id="step_c_fl"></div></td></tr>
+        <tr><td class="t-left">+ Fertigungsgemeinkosten (FGK)</td><td class="t-right"><input type="text" id="c_fgk"><div class="step" id="step_c_fgk"></div></td></tr>
+        <tr class="dark-row"><td>= Fertigungskosten</td><td class="t-right"><input type="text" id="c_fertk"><div class="step" id="step_c_fertk"></div></td></tr>
+        <tr><td colspan="2">&nbsp;</td></tr>
+        <tr style="background:#def;"><td class="t-left"><strong>= Herstellkosten der Produktion (HKP)</strong></td><td class="t-right"><input type="text" id="c_hkp"><div class="step" id="step_c_hkp"></div></td></tr>
+        <tr><td class="t-left">+/- Bestandsveränderung (Minder-/Mehrbestand)</td><td class="t-right"><input type="text" id="c_best"><div class="step" id="step_c_best"></div></td></tr>
+        <tr style="background:#def;"><td class="t-left"><strong>= Herstellkosten des Umsatzes (HKU)</strong></td><td class="t-right"><input type="text" id="c_hku"><div class="step" id="step_c_hku"></div></td></tr>
+        <tr><td colspan="2">&nbsp;</td></tr>
+        <tr><td class="t-left">+ Verwaltungsgemeinkosten (VwGK)</td><td class="t-right"><input type="text" id="c_vwgk"><div class="step" id="step_c_vwgk"></div></td></tr>
+        <tr><td class="t-left">+ Vertriebsgemeinkosten (VtGK)</td><td class="t-right"><input type="text" id="c_vtgk"><div class="step" id="step_c_vtgk"></div></td></tr>
+        <tr style="background:var(--success); color:white;"><td><strong>= SELBSTKOSTEN DES UMSATZES (IST)</strong></td><td class="t-right"><input type="text" id="c_sk"><div class="step" id="step_c_sk"></div></td></tr>
+      </tbody>
+    </table>
+
+    <!-- PHASE 4: PLANKOSTENRECHNUNG -->
+    <h2>PHASE 4 — Plankosten (Budget für Q2) <span>Planung mit deinen Normal-Sätzen aus Phase 2</span></h2>
+    <div id="plan-inf" class="info-box"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Kalkulationsposten (PLAN)</th>
+          <th>Betrag EUR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="t-left">Geplanter Rohstoffaufwand (Mischpreis)</td><td><input type="text" id="d_fm"><div class="step" id="step_d_fm"></div></td></tr>
+        <tr><td class="t-left">+ Materialgemeinkosten (Normal: <span id="d_p_mgk"></span>%)</td><td><input type="text" id="d_mgk"><div class="step" id="step_d_mgk"></div></td></tr>
+        <tr class="dark-row"><td>= Materialkosten</td><td><input type="text" id="d_matk"><div class="step" id="step_d_matk"></div></td></tr>
+        <tr><td class="t-left">Geplante Fertigungslöhne</td><td><input type="text" id="d_fl"><div class="step" id="step_d_fl"></div></td></tr>
+        <tr><td class="t-left">+ Fertigungsgemeinkosten (Normal: <span id="d_p_fgk"></span>%)</td><td><input type="text" id="d_fgk"><div class="step" id="step_d_fgk"></div></td></tr>
+        <tr class="dark-row"><td>= Fertigungskosten</td><td><input type="text" id="d_fertk"><div class="step" id="step_d_fertk"></div></td></tr>
+        <tr style="background:#eee;"><td><strong>= Geplante Herstellkosten (HKP/HKU)</strong></td><td><input type="text" id="d_hkp"><div class="step" id="step_d_hkp"></div></td></tr>
+        <tr><td class="t-left">+ Verwaltungsgemeinkosten (Normal: <span id="d_p_vw"></span>%)</td><td><input type="text" id="d_vwgk"><div class="step" id="step_d_vwgk"></div></td></tr>
+        <tr><td class="t-left">+ Vertriebsgemeinkosten (Normal: <span id="d_p_vt"></span>%)</td><td><input type="text" id="d_vtgk"><div class="step" id="step_d_vtgk"></div></td></tr>
+        <tr style="font-weight:bold;"><td>= GEPLANTE SELBSTKOSTEN</td><td><input type="text" id="d_sk"><div class="step" id="step_d_sk"></div></td></tr>
+        <tr style="background:#fff3cd; color:#856404;"><td>Voraussichtlich verfügbare Mittel</td><td id="d_funds" class="t-right"></td></tr>
+        <tr style="background:var(--danger); color:white;"><td><strong>= KREDITBEDARF</strong></td><td><input type="text" id="d_kredit"><div class="step" id="step_d_kredit"></div></td></tr>
+      </tbody>
+    </table>
+
+    <!-- PHASE 5: STÜCKRECHNUNG -->
+    <h2>PHASE 5 — Stückrechnung (Angebotskalkulation) <span>Was kostet ein einzelnes Stück?</span></h2>
+    <div id="order-inf" style="margin-bottom:15px; font-style:italic;"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Kalkulationsschritt pro Stück / Auftrag</th>
+          <th>Betrag EUR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="t-left">Fertigungsmaterial (nach Stückliste)</td><td><input type="text" id="e_fm"><div class="step" id="step_e_fm"></div></td></tr>
+        <tr><td class="t-left">+ Materialgemeinkosten (Normal)</td><td><input type="text" id="e_mgk"><div class="step" id="step_e_mgk"></div></td></tr>
+        <tr><td class="t-left">Fertigungslöhne (Arbeitszeit * Lohnsatz)</td><td><input type="text" id="e_fl"><div class="step" id="step_e_fl"></div></td></tr>
+        <tr><td class="t-left">+ Fertigungsgemeinkosten (Normal)</td><td><input type="text" id="e_fgk"><div class="step" id="step_e_fgk"></div></td></tr>
+        <tr class="dark-row"><td><strong>= Herstellkosten des Produkts</strong></td><td><input type="text" id="e_hk"><div class="step" id="step_e_hk"></div></td></tr>
+        <tr><td class="t-left">+ Verwaltungsgemeinkosten (Normal)</td><td><input type="text" id="e_vwgk"><div class="step" id="step_e_vwgk"></div></td></tr>
+        <tr><td class="t-left">+ Vertriebsgemeinkosten (Normal)</td><td><input type="text" id="e_vtgk"><div class="step" id="step_e_vtgk"></div></td></tr>
+        <tr style="background:#eee;"><td><strong>= Selbstkosten des Auftrags</strong></td><td><input type="text" id="e_sk"><div class="step" id="step_e_sk"></div></td></tr>
+        <tr><td class="t-left">+ Gewinnaufschlag (%)</td><td><input type="text" id="e_gew"><div class="step" id="step_e_gew"></div></td></tr>
+        <tr style="background:var(--success); color:white; font-weight:bold;"><td><strong>= ANGEBOTSPREIS (NETTO)</strong></td><td><input type="text" id="e_price"><div class="step" id="step_e_price"></div></td></tr>
+      </tbody>
+    </table>
+
+    <!-- PHASE 6: ZEITRECHNUNG (NACHKALKULATION GESAMT) -->
+    <h2>PHASE 6 — Zeitrechnung (Über- & Unterdeckung) <span>Istkosten Q2 vs. Normalkosten Q1</span></h2>
+    <div id="ist2-inf" class="info-box"></div>
+    <p style="margin-top:-10px; margin-bottom:15px; font-size:11px; color:#666;">
+      💡 <strong>Hinweis zu den Prozenten:</strong> Die Spalte <strong>% (Norm)</strong> zeigt die Zuschlagssätze aus Phase 2 (Normal-Basis). Die Spalte <strong>% (Ist)</strong> wird aus den aktuellen Istkosten des 2. Quartals berechnet (z.B. Ist-MGK / Ist-FM). Die Differenz führt zur Über-/Unterdeckung.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:220px;">Kostenstellen / Posten</th>
+          <th>Istkosten lt. BAB</th>
+          <th style="width:60px;">% (Ist)</th>
+          <th>Normalkosten</th>
+          <th style="width:60px;">% (Norm)</th>
+          <th>Über-/Unterdeckung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="t-left">Fertigungsmaterial</td><td><input type="text" id="f_i_fm"><div class="step" id="step_f_i_fm"></div></td><td></td><td><input type="text" id="f_n_fm"><div class="step" id="step_f_n_fm"></div></td><td></td><td></td></tr>
+        <tr><td class="t-left">+ Materialgemeinkosten (MGK)</td><td><input type="text" id="f_i_mgk"><div class="step" id="step_f_i_mgk"></div></td><td><input type="text" id="f_i_mgk_p"><div class="step" id="step_f_i_mgk_p"></div></td><td><input type="text" id="f_n_mgk"><div class="step" id="step_f_n_mgk"></div></td><td><input type="text" id="f_n_mgk_p"><div class="step" id="step_f_n_mgk_p"></div></td><td><input type="text" id="f_d_mgk"><div class="step" id="step_f_d_mgk"></div></td></tr>
+        <tr class="dark-row"><td class="t-left">= Materialkosten</td><td><input type="text" id="f_i_matk"><div class="step" id="step_f_i_matk"></div></td><td></td><td><input type="text" id="f_n_matk"><div class="step" id="step_f_n_matk"></div></td><td></td><td></td></tr>
+        <tr><td colspan="6">&nbsp;</td></tr>
+        <tr><td class="t-left">Fertigungslöhne</td><td><input type="text" id="f_i_fl"><div class="step" id="step_f_i_fl"></div></td><td></td><td><input type="text" id="f_n_fl"><div class="step" id="step_f_n_fl"></div></td><td></td><td></td></tr>
+        <tr><td class="t-left">+ Fertigungsgemeinkosten (FGK)</td><td><input type="text" id="f_i_fgk"><div class="step" id="step_f_i_fgk"></div></td><td><input type="text" id="f_i_fgk_p"><div class="step" id="step_f_i_fgk_p"></div></td><td><input type="text" id="f_n_fgk"><div class="step" id="step_f_n_fgk"></div></td><td><input type="text" id="f_n_fgk_p"><div class="step" id="step_f_n_fgk_p"></div></td><td><input type="text" id="f_d_fgk"><div class="step" id="step_f_d_fgk"></div></td></tr>
+        <tr class="dark-row"><td class="t-left">= Fertigungskosten</td><td><input type="text" id="f_i_fertk"><div class="step" id="step_f_i_fertk"></div></td><td></td><td><input type="text" id="f_n_fertk"><div class="step" id="step_f_n_fertk"></div></td><td></td><td></td></tr>
+        <tr><td colspan="6">&nbsp;</td></tr>
+        <tr style="background:#def;"><td class="t-left"><strong>= Herstellkosten der prod. Menge</strong></td><td><input type="text" id="f_i_hkp"><div class="step" id="step_f_i_hkp"></div></td><td></td><td><input type="text" id="f_n_hkp"><div class="step" id="step_f_n_hkp"></div></td><td></td><td></td></tr>
+        <tr><td class="t-left">+ Minderbestand</td><td><input type="text" id="f_i_minb"><div class="step" id="step_f_i_minb"></div></td><td></td><td><input type="text" id="f_n_minb"><div class="step" id="step_f_n_minb"></div></td><td></td><td></td></tr>
+        <tr><td class="t-left">- Mehrbestand</td><td><input type="text" id="f_i_mehrb"><div class="step" id="step_f_i_mehrb"></div></td><td></td><td><input type="text" id="f_n_mehrb"><div class="step" id="step_f_n_mehrb"></div></td><td></td><td></td></tr>
+        <tr style="background:#def;"><td class="t-left"><strong>= Herstellkosten des Umsatzes</strong></td><td><input type="text" id="f_i_hku"><div class="step" id="step_f_i_hku"></div></td><td></td><td><input type="text" id="f_n_hku"><div class="step" id="step_f_n_hku"></div></td><td></td><td></td></tr>
+        <tr><td colspan="6">&nbsp;</td></tr>
+        <tr><td class="t-left">+ VwGK</td><td><input type="text" id="f_i_vw"><div class="step" id="step_f_i_vw"></div></td><td><input type="text" id="f_i_vw_p"><div class="step" id="step_f_i_vw_p"></div></td><td><input type="text" id="f_n_vw"><div class="step" id="step_f_n_vw"></div></td><td><input type="text" id="f_n_vw_p"><div class="step" id="step_f_n_vw_p"></div></td><td><input type="text" id="f_d_vw"><div class="step" id="step_f_d_vw"></div></td></tr>
+        <tr><td class="t-left">+ VtGK</td><td><input type="text" id="f_i_vt"><div class="step" id="step_f_i_vt"></div></td><td><input type="text" id="f_i_vt_p"><div class="step" id="step_f_i_vt_p"></div></td><td><input type="text" id="f_n_vt"><div class="step" id="step_f_n_vt"></div></td><td><input type="text" id="f_n_vt_p"><div class="step" id="step_f_n_vt_p"></div></td><td><input type="text" id="f_d_vt"><div class="step" id="step_f_d_vt"></div></td></tr>
+        <tr style="background:#eee; font-weight:bold;"><td class="t-left">= Selbstkosten des Umsatzes</td><td><input type="text" id="f_i_sk"><div class="step" id="step_f_i_sk"></div></td><td></td><td><input type="text" id="f_n_sk"><div class="step" id="step_f_n_sk"></div></td><td></td><td><input type="text" id="f_d_sk"><div class="step" id="step_f_d_sk"></div></td></tr>
+        <tr><td colspan="6">&nbsp;</td></tr>
+        <tr><td class="t-left">Umsatzerlöse</td><td id="f_u_val" class="t-right"></td><td></td><td id="f_u_val2" class="t-right"></td><td></td><td></td></tr>
+        <tr style="font-weight:bold;"><td class="t-left">IST-Gewinn / Geplanter Gewinn</td><td><input type="text" id="f_i_gew"><div class="step" id="step_f_i_gew"></div></td><td></td><td><input type="text" id="f_n_gew"><div class="step" id="step_f_n_gew"></div></td><td></td><td></td></tr>
+        <tr style="background:var(--danger); color:white; font-weight:bold;"><td class="t-left">Abweichung vom Gewinnziel</td><td colspan="4"></td><td><input type="text" id="f_d_gew"><div class="step" id="step_f_d_gew"></div></td></tr>
+      </tbody>
+    </table>
+
+    <!-- PHASE 7: PRODUKTANALYSE A & B -->
+    <h2>PHASE 7 — Ergebnisanalyse (Produkt A vs. B) <span>Erfolgskontrolle für jedes Produkt</span></h2>
+    <div id="prod-inf" style="margin-bottom:15px; font-style:italic;"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ergebnisrechnung</th>
+          <th>Gesamt</th>
+          <th>Produkt A</th>
+          <th>Produkt B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="t-left">Umsatzerlöse</td><td id="g_u_tot" class="t-right"></td><td><input type="text" id="g_u_a"><div class="step" id="step_g_u_a"></div></td><td><input type="text" id="g_u_b"><div class="step" id="step_g_u_b"></div></td></tr>
+        <tr><td class="t-left">- Selbstkosten (IST)</td><td><input type="text" id="g_sk_tot"><div class="step" id="step_g_sk_tot"></div></td><td><input type="text" id="g_sk_a"><div class="step" id="step_g_sk_a"></div></td><td><input type="text" id="g_sk_b"><div class="step" id="step_g_sk_b"></div></td></tr>
+        <tr style="background:var(--success); color:white; font-weight:bold;"><td class="t-left">= Betriebsergebnis</td><td><input type="text" id="g_be_tot"><div class="step" id="step_g_be_tot"></div></td><td><input type="text" id="g_be_a"><div class="step" id="step_g_be_a"></div></td><td><input type="text" id="g_be_b"><div class="step" id="step_g_be_b"></div></td></tr>
+        <tr><td class="t-left">Umsatzrentabilität (%)</td><td><input type="text" id="g_ur_tot"><div class="step" id="step_g_ur_tot"></div></td><td><input type="text" id="g_ur_a"><div class="step" id="step_g_ur_a"></div></td><td><input type="text" id="g_ur_b"><div class="step" id="step_g_ur_b"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const fmt = v => new Intl.NumberFormat('de-DE').format(Math.round(v));
+    const fmtP = v => new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+    const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+    let sol = {};
+
+    function generate() {
+      // 1. Clear & Init
+      document.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('correct', 'incorrect'); });
+      document.querySelectorAll('.step').forEach(s => s.innerText = '');
+      sol = {};
+
+      // 2. Random Data Generation (1. Quartal)
+      const umsatz = ri(1200, 2500) * 1000;
+      const bestand = ri(-60, 60) * 1000; 
+      const roh = ri(400, 800) * 1000;
+      const fl = ri(300, 600) * 1000;
+      const personal = ri(150, 300) * 1000;
+      const miete = ri(40, 90) * 1000;
+      const spende = ri(10, 25) * 1000;
+      const m_ertrag = ri(20, 60) * 1000;
+
+      const afa_wert = ri(800, 2000) * 1000;
+      const afa_jahre = ri(8, 15);
+      const afa_fibu = Math.round(afa_wert * ri(12, 18) / 100 / 1000) * 1000;
+      const afa_klr = Math.round(afa_wert / afa_jahre / 1000) * 1000;
+      const kapital = ri(1500, 4000) * 1000;
+      const zsatz = ri(6, 10);
+      const zins_fibu = ri(20, 80) * 1000;
+      const zins_klr = Math.round(kapital * zsatz / 100 / 1000) * 1000;
+      const ulohn = ri(60, 120) * 1000;
+
+      // Info Texts
+      document.getElementById('konto-inf').innerHTML = `<strong>FIBU-Daten:</strong> Salden (Quartal): Umsatzerlöse ${fmt(umsatz)} €, Bestandsveränd. ${fmt(bestand)} €, Rohstoffe ${fmt(roh)} €, Löhne ${fmt(fl)} €, Gehälter ${fmt(personal)} €, Miete ${fmt(miete)} €, Spenden ${fmt(spende)} €, Mieterträge ${fmt(m_ertrag)} €.`;
+      document.getElementById('zusatz-inf').innerHTML = `<strong>KLR-Infos:</strong> AfA (AW ${fmt(afa_wert)} €, ${afa_jahre} J., FIBU ${fmt(afa_fibu)} €). Zins (Kap ${fmt(kapital)} €, ${zsatz}%, FIBU ${fmt(zins_fibu)} €). ULohn ${fmt(ulohn)} €.`;
+
+      // 3. Phase 1: Ergebnistabelle
+      const bodyA = document.getElementById('bodyA');
+      bodyA.innerHTML = '';
+      const rowsA = [
+        { n: 'Umsatzerlöse', fa: 0, fe: umsatz, ua: 0, ue: 0, ka: 0, ke: 0, kk: 0, kl: umsatz, h: 'betr' },
+        { n: 'Bestandsveränd.', fa: Math.max(0, bestand), fe: Math.max(0, -bestand), ua: 0, ue: 0, ka: 0, ke: 0, kk: Math.max(0, bestand), kl: Math.max(0, -bestand), h: 'betr' },
+        { n: 'Mieterträge', fa: 0, fe: m_ertrag, ua: 0, ue: m_ertrag, ka: 0, ke: 0, kk: 0, kl: 0, h: 'neut' },
+        { n: 'Rohstoffe', fa: roh, fe: 0, ua: 0, ue: 0, ka: 0, ke: 0, kk: roh, kl: 0, h: 'ek' },
+        { n: 'Löhne', fa: fl, fe: 0, ua: 0, ue: 0, ka: 0, ke: 0, kk: fl, kl: 0, h: 'ek' },
+        { n: 'Spenden', fa: spende, fe: 0, ua: spende, ue: 0, ka: 0, ke: 0, kk: 0, kl: 0, h: 'neut' },
+        { n: 'Gehälter', fa: personal, fe: 0, ua: 0, ue: 0, ka: 0, ke: 0, kk: personal, kl: 0, h: 'gk' },
+        { n: 'Mietaufwand', fa: miete, fe: 0, ua: 0, ue: 0, ka: 0, ke: 0, kk: miete, kl: 0, h: 'gk' },
+        { n: 'Abschreibungen', fa: afa_fibu, fe: 0, ua: 0, ue: 0, ka: afa_fibu, ke: afa_klr, kk: afa_klr, kl: 0, h: 'and' },
+        { n: 'Zinsaufwand', fa: zins_fibu, fe: 0, ua: 0, ue: 0, ka: zins_fibu, ke: zins_klr, kk: zins_klr, kl: 0, h: 'and' },
+        { n: 'ULohn', fa: 0, fe: 0, ua: 0, ue: 0, ka: 0, ke: ulohn, kk: ulohn, kl: 0, h: 'zus' }
+      ];
+
+      rowsA.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="t-left">${r.n}</td><td class="t-right">${r.fa?fmt(r.fa):''}</td><td class="t-right thick-right">${r.fe?fmt(r.fe):''}</td>
+          <td><input id="a_ua_${i}"><div class="step" id="step_a_ua_${i}"></div></td><td><input id="a_ue_${i}"><div class="step" id="step_a_ue_${i}"></div></td>
+          <td><input id="a_ka_${i}"><div class="step" id="step_a_ka_${i}"></div></td><td class="thick-right"><input id="a_ke_${i}"><div class="step" id="step_a_ke_${i}"></div></td>
+          <td><input id="a_kk_${i}"><div class="step" id="step_a_kk_${i}"></div></td><td><input id="a_kl_${i}"><div class="step" id="step_a_kl_${i}"></div></td>`;
+        bodyA.appendChild(tr);
+        sol[`a_ua_${i}`]=r.ua?fmt(r.ua):''; sol[`a_ue_${i}`]=r.ue?fmt(r.ue):''; sol[`a_ka_${i}`]=r.ka?fmt(r.ka):''; sol[`a_ke_${i}`]=r.ke?fmt(r.ke):''; sol[`a_kk_${i}`]=r.kk?fmt(r.kk):''; sol[`a_kl_${i}`]=r.kl?fmt(r.kl):'';
+      });
+
+      const s_f_a = rowsA.reduce((s,r) => s+r.fa, 0); const s_f_e = rowsA.reduce((s,r) => s+r.fe, 0);
+      const s_u_a = rowsA.reduce((s,r) => s+r.ua, 0); const s_u_e = rowsA.reduce((s,r) => s+r.ue, 0);
+      const s_k_a = rowsA.reduce((s,r) => s+r.ka, 0); const s_k_k = rowsA.reduce((s,r) => s+r.ke, 0);
+      const s_l_k = rowsA.reduce((s,r) => s+r.kk, 0); const s_l_l = rowsA.reduce((s,r) => s+r.kl, 0);
+      document.getElementById('a_sf_a').innerText = fmt(s_f_a); document.getElementById('a_sf_e').innerText = fmt(s_f_e);
+      sol['a_su_a']=fmt(s_u_a); sol['a_su_e']=fmt(s_u_e); sol['a_skr_a']=fmt(s_k_a); sol['a_skr_k']=fmt(s_k_k); sol['a_skl_k']=fmt(s_l_k); sol['a_skl_l']=fmt(s_l_l);
+      sol['a_saldo_fibu']=fmt(s_f_e-s_f_a); sol['a_saldo_ub']=fmt(s_u_e-s_u_a); sol['a_saldo_kk']=fmt(s_k_k-s_k_a); sol['a_saldo_klr']=fmt(s_l_l-s_l_k);
+
+      // 4. Phase 2: BAB
+      const k = () => [ri(1,3), ri(5,10), ri(2,5), ri(1,3)];
+      const k_p=k(), k_m=k(), k_a=k(), k_z=k(), k_u=[0,0,ri(4,8),ri(1,3)];
+      document.getElementById('bab-keys').innerHTML = `Schlüssel (M:F:Vw:Vt): Gehälter (${k_p.join(':')}) | Miete (${k_m.join(':')}) | AfA (${k_a.join(':')}) | Zins (${k_z.join(':')}) | ULohn (${k_u.join(':')})`;
+
+      const gk_list = [ {n:'Gehälter',v:personal,s:k_p}, {n:'Miete',v:miete,s:k_m}, {n:'Kalk. AfA',v:afa_klr,s:k_a}, {n:'Kalk. Zinsen',v:zins_klr,s:k_z}, {n:'ULohn',v:ulohn,s:k_u} ];
+      const bodyB = document.getElementById('bodyB'); bodyB.innerHTML = '';
+      let m_gk=0, f_gk=0, v_gk=0, t_gk=0;
+      gk_list.forEach((g,i) => {
+        const sum_k = g.s.reduce((a,b)=>a+b,0); const vm=Math.round(g.v/sum_k*g.s[0]), vf=Math.round(g.v/sum_k*g.s[1]), vv=Math.round(g.v/sum_k*g.s[2]), vt=g.v-vm-vf-vv;
+        m_gk+=vm; f_gk+=vf; v_gk+=vv; t_gk+=vt;
+        const tr = document.createElement('tr');
+        tr.innerHTML=`<td>${g.n}</td><td class="t-right">${fmt(g.v)}</td><td>${g.s.join(':')}</td>
+          <td><input id="b_m_${i}"><div class="step">${fmt(g.v)}/${sum_k}*${g.s[0]}</div></td><td><input id="b_f_${i}"><div class="step">${fmt(g.v)}/${sum_k}*${g.s[1]}</div></td>
+          <td><input id="b_v_${i}"><div class="step">${fmt(g.v)}/${sum_k}*${g.s[2]}</div></td><td><input id="b_vt_${i}"><div class="step">Rest</div></td>`;
+        bodyB.appendChild(tr);
+        sol[`b_m_${i}`]=vm?fmt(vm):''; sol[`b_f_${i}`]=vf?fmt(vf):''; sol[`b_v_${i}`]=vv?fmt(vv):''; sol[`b_vt_${i}`]=vt?fmt(vt):'';
+      });
+
+      document.getElementById('b_sumklr').innerText = fmt(m_gk+f_gk+v_gk+t_gk);
+      sol['b_sum_m']=fmt(m_gk); sol['b_sum_f']=fmt(f_gk); sol['b_sum_v']=fmt(v_gk); sol['b_sum_vt']=fmt(t_gk);
+      document.getElementById('step_b_sum_m').innerText = "Summe Zeilen oben";
+      document.getElementById('step_b_sum_f').innerText = "Summe Zeilen oben";
+      document.getElementById('step_b_sum_v').innerText = "Summe Zeilen oben";
+      document.getElementById('step_b_sum_vt').innerText = "Summe Zeilen oben";
+
+      const hku_i = (roh+m_gk+fl+f_gk)+bestand;
+      sol['b_base_m']=fmt(roh); sol['b_base_f']=fmt(fl); sol['b_base_vw']=fmt(hku_i); sol['b_base_vt']=fmt(hku_i);
+      document.getElementById('step_b_base_m').innerText = "Fert.-Mat aus Ph.1";
+      document.getElementById('step_b_base_f').innerText = "Fert.-Lohn aus Ph.1";
+      document.getElementById('step_b_base_vw').innerText = `HKP (${fmt(roh+m_gk+fl+f_gk)}) + Best.-Veränd. (${fmt(bestand)})`;
+      document.getElementById('step_b_base_vt').innerText = "Basis wie VwGK";
+
+      const zs_m = Math.round(m_gk/roh*1000)/10, zs_f = Math.round(f_gk/fl*1000)/10, zs_v = Math.round(v_gk/hku_i*1000)/10, zs_t = Math.round(t_gk/hku_i*1000)/10;
+      sol['b_zs_m']=fmtP(zs_m)+'%'; sol['b_zs_f']=fmtP(zs_f)+'%'; sol['b_zs_v']=fmtP(zs_v)+'%'; sol['b_zs_vt']=fmtP(zs_t)+'%';
+      document.getElementById('step_b_zs_m').innerText = "MGK / FM * 100";
+      document.getElementById('step_b_zs_f').innerText = "FGK / FL * 100";
+      document.getElementById('step_b_zs_v').innerText = "VwGK / HKU * 100";
+      document.getElementById('step_b_zs_vt').innerText = "VtGK / HKU * 100";
+
+      // 5. Phase 3: Kostenträgerblatt IST
+      sol['c_fm']=fmt(roh); sol['c_mgk']=fmt(m_gk); sol['c_matk']=fmt(roh+m_gk);
+      sol['c_fl']=fmt(fl); sol['c_fgk']=fmt(f_gk); sol['c_fertk']=fmt(fl+f_gk);
+      sol['c_hkp']=fmt(roh+m_gk+fl+f_gk); sol['c_best']=fmt(bestand); sol['c_hku']=fmt(hku_i);
+      sol['c_vwgk']=fmt(v_gk); sol['c_vtgk']=fmt(t_gk); sol['c_sk']=fmt(hku_i+v_gk+t_gk);
+      
+      document.getElementById('step_c_fm').innerText = "Übertrag aus Ph.1";
+      document.getElementById('step_c_mgk').innerText = "Übertrag aus Ph.2";
+      document.getElementById('step_c_matk').innerText = "FM + MGK";
+      document.getElementById('step_c_fl').innerText = "Übertrag aus Ph.1";
+      document.getElementById('step_c_fgk').innerText = "Übertrag aus Ph.2";
+      document.getElementById('step_c_fertk').innerText = "FL + FGK";
+      document.getElementById('step_c_hkp').innerText = "MK + FK";
+      document.getElementById('step_c_best').innerText = "Übertrag aus Ph.1";
+      document.getElementById('step_c_hku').innerText = "HKP + Best.-Veränd.";
+      document.getElementById('step_c_vwgk').innerText = "Übertrag aus Ph.2";
+      document.getElementById('step_c_vtgk').innerText = "Übertrag aus Ph.2";
+      document.getElementById('step_c_sk').innerText = "HKU + VwGK + VtGK";
+
+      // 6. Phase 4: Plankosten
+      const n_m=Math.round(zs_m), n_f=Math.round(zs_f), n_v=Math.round(zs_v), n_t=Math.round(zs_t);
+      document.getElementById('d_p_mgk').innerText=n_m; document.getElementById('d_p_fgk').innerText=n_f; document.getElementById('d_p_vw').innerText=n_v; document.getElementById('d_p_vt').innerText=n_t;
+      const p_roh_kg=ri(4,8)*1000, p_roh_l1=1000, p_roh_l2=p_roh_kg-1000, p_pr1=ri(100,110), p_pr2=ri(95,105);
+      const p_fm = (p_roh_l1*p_pr1)+(p_roh_l2*p_pr2); const p_fl=ri(300,500)*1000;
+      const funds=ri(1000,1500)*1000;
+      document.getElementById('plan-inf').innerHTML = `<strong>Plan Q2:</strong> Rohstoffbedarf ${fmt(p_roh_kg)} kg (Lager 1t à ${p_pr1}€, Zukauf à ${p_pr2}€). Löhne ${fmt(p_fl)} €. Mittel ${fmt(funds)} €.`;
+      document.getElementById('d_funds').innerText=fmt(funds);
+
+      const p_mgk=Math.round(p_fm*n_m/100), p_fgk=Math.round(p_fl*n_f/100), p_hk=p_fm+p_mgk+p_fl+p_fgk;
+      const p_vw=Math.round(p_hk*n_v/100), p_vt=Math.round(p_hk*n_t/100), p_sk=p_hk+p_vw+p_vt;
+      sol['d_fm']=fmt(p_fm); sol['d_mgk']=fmt(p_mgk); sol['d_matk']=fmt(p_fm+p_mgk); sol['d_fl']=fmt(p_fl); sol['d_fgk']=fmt(p_fgk); sol['d_fertk']=fmt(p_fl+p_fgk);
+      sol['d_hkp']=fmt(p_hk); sol['d_vwgk']=fmt(p_vw); sol['d_vtgk']=fmt(p_vt); sol['d_sk']=fmt(p_sk); sol['d_kredit']=fmt(Math.max(0,p_sk-funds));
+
+      document.getElementById('step_d_fm').innerText = `(${fmt(p_roh_l1)} * ${p_pr1}) + (${fmt(p_roh_l2)} * ${p_pr2})`;
+      document.getElementById('step_d_mgk').innerText = `FM * ${n_m}% (aus Ph.2)`;
+      document.getElementById('step_d_matk').innerText = "FM + MGK";
+      document.getElementById('step_d_fl').innerText = "Vorgabe Q2";
+      document.getElementById('step_d_fgk').innerText = `FL * ${n_f}% (aus Ph.2)`;
+      document.getElementById('step_d_fertk').innerText = "FL + FGK";
+      document.getElementById('step_d_hkp').innerText = "MK + FK";
+      document.getElementById('step_d_vwgk').innerText = `HK * ${n_v}% (aus Ph.2)`;
+      document.getElementById('step_d_vtgk').innerText = `HK * ${n_t}% (aus Ph.2)`;
+      document.getElementById('step_d_sk').innerText = "HK + VwGK + VtGK";
+      document.getElementById('step_d_kredit').innerText = "SK - Vorhandene Mittel";
+
+      // 7. Phase 5: Stückrechnung
+      const s_fm=ri(10,50)*100, s_h=ri(20,100), s_rate=48, s_fl=s_h*s_rate;
+      document.getElementById('order-inf').innerHTML=`<strong>Anfrage Otto König:</strong> Mat ${fmt(s_fm)} €, Zeit ${s_h}h à ${s_rate}€. Gewinn 15%.`;
+      const s_mgk=Math.round(s_fm*n_m/100), s_fgk=Math.round(s_fl*n_f/100), s_hk=s_fm+s_mgk+s_fl+s_fgk, s_vw=Math.round(s_hk*n_v/100), s_vt=Math.round(s_hk*n_t/100), s_sk=s_hk+s_vw+s_vt, s_gw=Math.round(s_sk*0.15);
+      sol['e_fm']=fmt(s_fm); sol['e_mgk']=fmt(s_mgk); sol['e_fl']=fmt(s_fl); sol['e_fgk']=fmt(s_fgk); sol['e_hk']=fmt(s_hk); sol['e_vwgk']=fmt(s_vw); sol['e_vtgk']=fmt(s_vt); sol['e_sk']=fmt(s_sk); sol['e_gew']=fmt(s_gw); sol['e_price']=fmt(s_sk+s_gw);
+
+      document.getElementById('step_e_fm').innerText = "Vorgabe";
+      document.getElementById('step_e_mgk').innerText = `FM * ${n_m}% (aus Ph.2)`;
+      document.getElementById('step_e_fl').innerText = `${s_h}h * ${s_rate}€`;
+      document.getElementById('step_e_fgk').innerText = `FL * ${n_f}% (aus Ph.2)`;
+      document.getElementById('step_e_hk').innerText = "MK + FK";
+      document.getElementById('step_e_vwgk').innerText = `HK * ${n_v}% (aus Ph.2)`;
+      document.getElementById('step_e_vtgk').innerText = `HK * ${n_t}% (aus Ph.2)`;
+      document.getElementById('step_e_sk').innerText = "HK + VwGK + VtGK";
+      document.getElementById('step_e_gew').innerText = "SK * 15%";
+      document.getElementById('step_e_price').innerText = "SK + Gewinn";
+
+      // 8. Phase 6: Zeitrechnung (Detaillierte Tabelle)
+      const i2_fm = Math.round(p_fm * ri(95, 105) / 100);
+      const i2_fl = Math.round(p_fl * ri(95, 105) / 100);
+      const i2_mgk = Math.round(p_mgk * ri(95, 115) / 100);
+      const i2_fgk = Math.round(p_fgk * ri(90, 110) / 100);
+      const i2_minb = ri(0, 10) * 1000;
+      const i2_mehrb = ri(0, 10) * 1000;
+      const u2_val = ri(1000, 1800) * 1000;
+
+      document.getElementById('ist2-inf').innerHTML=`<strong>Daten Q2 (Istkosten):</strong> FM ${fmt(i2_fm)} €, FL ${fmt(i2_fl)} €, MGK ${fmt(i2_mgk)} €, FGK ${fmt(i2_fgk)} €, Minderbestand ${fmt(i2_minb)} €, Mehrbestand ${fmt(i2_mehrb)} €, Umsatz ${fmt(u2_val)} €.`;
+      
+      const n2_mgk = Math.round(i2_fm * n_m / 100);
+      const n2_fgk = Math.round(i2_fl * n_f / 100);
+      const i2_hkp = i2_fm + i2_mgk + i2_fl + i2_fgk;
+      const n2_hkp = i2_fm + n2_mgk + i2_fl + n2_fgk;
+      const i2_hku = i2_hkp + i2_minb - i2_mehrb;
+      const n2_hku = n2_hkp + i2_minb - i2_mehrb;
+
+      const i2_vw = Math.round(p_vw * ri(100, 120) / 100);
+      const i2_vt = Math.round(p_vt * ri(100, 120) / 100);
+      const n2_vw = Math.round(n2_hku * n_v / 100);
+      const n2_vt = Math.round(n2_hku * n_t / 100);
+      const i2_sk = i2_hku + i2_vw + i2_vt;
+      const n2_sk = n2_hku + n2_vw + n2_vt;
+
+      sol['f_i_fm']=fmt(i2_fm); sol['f_n_fm']=fmt(i2_fm);
+      sol['f_i_mgk']=fmt(i2_mgk); sol['f_n_mgk']=fmt(n2_mgk); sol['f_d_mgk']=fmt(i2_mgk-n2_mgk);
+      sol['f_i_mgk_p']=fmtP(i2_mgk/i2_fm*100)+'%'; sol['f_n_mgk_p']=fmtP(n_m)+'%';
+      sol['f_i_matk']=fmt(i2_fm+i2_mgk); sol['f_n_matk']=fmt(i2_fm+n2_mgk);
+      sol['f_i_fl']=fmt(i2_fl); sol['f_n_fl']=fmt(i2_fl);
+      sol['f_i_fgk']=fmt(i2_fgk); sol['f_n_fgk']=fmt(n2_fgk); sol['f_d_fgk']=fmt(i2_fgk-n2_fgk);
+      sol['f_i_fgk_p']=fmtP(i2_fgk/i2_fl*100)+'%'; sol['f_n_fgk_p']=fmtP(n_f)+'%';
+      sol['f_i_fertk']=fmt(i2_fl+i2_fgk); sol['f_n_fertk']=fmt(i2_fl+n2_fgk);
+      sol['f_i_hkp']=fmt(i2_hkp); sol['f_n_hkp']=fmt(n2_hkp);
+      sol['f_i_minb']=fmt(i2_minb); sol['f_n_minb']=fmt(i2_minb);
+      sol['f_i_mehrb']=fmt(i2_mehrb); sol['f_n_mehrb']=fmt(i2_mehrb);
+      sol['f_i_hku']=fmt(i2_hku); sol['f_n_hku']=fmt(n2_hku);
+      sol['f_i_vw']=fmt(i2_vw); sol['f_n_vw']=fmt(n2_vw); sol['f_d_vw']=fmt(i2_vw-n2_vw);
+      sol['f_i_vw_p']=fmtP(i2_vw/i2_hku*100)+'%'; sol['f_n_vw_p']=fmtP(n_v)+'%';
+      sol['f_i_vt']=fmt(i2_vt); sol['f_n_vt']=fmt(n2_vt); sol['f_d_vt']=fmt(i2_vt-n2_vt);
+      sol['f_i_vt_p']=fmtP(i2_vt/i2_hku*100)+'%'; sol['f_n_vt_p']=fmtP(n_t)+'%';
+      sol['f_i_sk']=fmt(i2_sk); sol['f_n_sk']=fmt(n2_sk); sol['f_d_sk']=fmt(i2_sk-n2_sk);
+      
+      document.getElementById('f_u_val').innerText = fmt(u2_val); 
+      document.getElementById('f_u_val2').innerText = fmt(u2_val);
+      sol['f_i_gew']=fmt(u2_val-i2_sk); sol['f_n_gew']=fmt(u2_val-n2_sk);
+      sol['f_d_gew']=fmt((u2_val-i2_sk)-(u2_val-n2_sk));
+
+      // Steps Phase 6
+      document.getElementById('step_f_i_fm').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_fm').innerText = "Übertrage Ist-Basis";
+      document.getElementById('step_f_i_mgk').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_mgk').innerText = `${fmt(i2_fm)} * ${fmtP(n_m)}%`;
+      document.getElementById('step_f_d_mgk').innerText = "Ist - Normal";
+      document.getElementById('step_f_n_mgk_p').innerText = "Normal-Satz Q1";
+      document.getElementById('step_f_i_fl').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_fl').innerText = "Übertrage Ist-Basis";
+      document.getElementById('step_f_i_fgk').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_fgk').innerText = `${fmt(i2_fl)} * ${fmtP(n_f)}%`;
+      document.getElementById('step_f_d_fgk').innerText = "Ist - Normal";
+      document.getElementById('step_f_n_fgk_p').innerText = "Normal-Satz Q1";
+      document.getElementById('step_f_i_hkp').innerText = "FM+MGK+FL+FGK (IST)";
+      document.getElementById('step_f_n_hkp').innerText = "FM+MGK+FL+FGK (NORM)";
+      document.getElementById('step_f_i_hku').innerText = "HKP + MinB - MehrB";
+      document.getElementById('step_f_n_hku').innerText = "HKP + MinB - MehrB";
+      document.getElementById('step_f_i_vw').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_vw').innerText = `HKU-Norm * ${fmtP(n_v)}%`;
+      document.getElementById('step_f_d_vw').innerText = "Ist - Normal";
+      document.getElementById('step_f_i_vt').innerText = "Vorgabe Q2";
+      document.getElementById('step_f_n_vt').innerText = `HKU-Norm * ${fmtP(n_t)}%`;
+      document.getElementById('step_f_d_vt').innerText = "Ist - Normal";
+      document.getElementById('step_f_i_sk').innerText = "HKU + VwGK + VtGK (IST)";
+      document.getElementById('step_f_n_sk').innerText = "HKU + VwGK + VtGK (NORM)";
+      document.getElementById('step_f_i_gew').innerText = "Umsatz - Selbstkosten (IST)";
+      document.getElementById('step_f_n_gew').innerText = "Umsatz - Selbstkosten (NORM)";
+      document.getElementById('step_f_d_gew').innerText = "IstGewinn - NormGewinn";
+
+      // 9. Phase 7: Produktanalyse A & B
+      const u2_a = Math.round(u2_val * 0.3); const u2_b = u2_val - u2_a;
+      document.getElementById('g_u_tot').innerText = fmt(u2_val);
+      sol['g_u_a'] = fmt(u2_a); sol['g_u_b'] = fmt(u2_b);
+
+      // Logical split for A/B
+      const fm2_a = Math.round(i2_fm * 0.35); const fm2_b = i2_fm - fm2_a;
+      const fl2_a = Math.round(i2_fl * 0.3); const fl2_b = i2_fl - fl2_a;
+      const b2_min_a = Math.round(i2_minb * 0.4); const b2_min_b = i2_minb - b2_min_a;
+      const b2_meh_a = Math.round(i2_mehrb * 0.2); const b2_meh_b = i2_mehrb - b2_meh_a;
+
+      document.getElementById('prod-inf').innerHTML = `<strong>Analyse Q2:</strong> Produkt A (FM ${fmt(fm2_a)}, FL ${fmt(fl2_a)}, MinB ${fmt(b2_min_a)}, MehB ${fmt(b2_meh_a)}). Produkt B (FM ${fmt(fm2_b)}, FL ${fmt(fl2_b)}, MinB ${fmt(b2_min_b)}, MehB ${fmt(b2_meh_b)}).`;
+
+      // Rates from Q2 IST
+      const is2_m = i2_mgk / i2_fm; const is2_f = i2_fgk / i2_fl;
+      const hk2_a_hku = fm2_a * (1 + is2_m) + fl2_a * (1 + is2_f) + b2_min_a - b2_meh_a;
+      const hk2_b_hku = fm2_b * (1 + is2_m) + fl2_b * (1 + is2_f) + b2_min_b - b2_meh_b;
+      const hku2_sum = hk2_a_hku + hk2_b_hku;
+      const is2_vw = i2_vw / hku2_sum; 
+      const is2_vt = i2_vt / hku2_sum;
+
+      const sk2_a = Math.round(hk2_a_hku * (1 + is2_vw + is2_vt));
+      const sk2_b = Math.round(hk2_b_hku * (1 + is2_vw + is2_vt));
+
+      sol['g_sk_tot'] = fmt(i2_sk); sol['g_sk_a'] = fmt(sk2_a); sol['g_sk_b'] = fmt(sk2_b);
+      sol['g_be_tot'] = fmt(u2_val - i2_sk); sol['g_be_a'] = fmt(u2_a - sk2_a); sol['g_be_b'] = fmt(u2_b - sk2_b);
+      
+      sol['g_ur_tot'] = fmtP((u2_val - i2_sk) / u2_val * 100) + ' %';
+      sol['g_ur_a'] = fmtP((u2_a - sk2_a) / u2_a * 100) + ' %';
+      sol['g_ur_b'] = fmtP((u2_b - sk2_b) / u2_b * 100) + ' %';
+
+      // Steps Phase 7
+      document.getElementById('step_g_u_a').innerText = "Vorgabe";
+      document.getElementById('step_g_sk_a').innerText = `Hku * (1 + VwSatz + VtSatz)`;
+      document.getElementById('step_g_be_a').innerText = "Umsatz - Selbstkosten";
+      document.getElementById('step_g_ur_a').innerText = "Ergebnis / Umsatz * 100";
+    }
+
+    function toggleSteps() { 
+      document.body.classList.toggle('show-steps'); 
+      const btn=document.getElementById('btn-toggle-steps'); 
+      btn.innerText=document.body.classList.contains('show-steps')?'📄 Rechenwege verbergen':'📝 Rechenwege anzeigen'; 
+    }
+    
+    function checkAll() {
+      document.querySelectorAll('input').forEach(inp => {
+        inp.classList.remove('correct', 'incorrect');
+        const s = (sol[inp.id] || '').replace(/\s/g, '').replace(',', '.');
+        const u = inp.value.trim().replace(/\s/g, '').replace(',', '.');
+        if (!s) { if (!u) inp.classList.add('correct'); else inp.classList.add('incorrect'); }
+        else {
+          if (s.includes('%')) { if (Math.abs(parseFloat(u) - parseFloat(s)) < 0.1) inp.classList.add('correct'); else inp.classList.add('incorrect'); }
+          else { if (u === s || Math.abs(parseFloat(u) - parseFloat(s)) < 2) inp.classList.add('correct'); else inp.classList.add('incorrect'); }
+        }
+      });
+    }
+
+    function solveAll() {
+      document.querySelectorAll('input').forEach(inp => { if (sol[inp.id] !== undefined) inp.value = sol[inp.id]; inp.classList.add('correct'); });
+    }
+
+    generate();
+  </script>
+</body>
+</html>

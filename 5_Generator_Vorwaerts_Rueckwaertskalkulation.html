@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout: Vorwärts- und Rückwärtskalkulation</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; color: #2c3e50; padding: 1rem; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.8rem; color: #2c3e50; }
+  .container { background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem; }
+  .text-box { background: #ecf0f1; border-left: 4px solid #3498db; padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.7; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid black; padding: 6px 10px; vertical-align: middle; }
+  th { background: #f2f4f4; font-weight: bold; text-align: center; }
+  .label { font-weight: 500; }
+  .indent { padding-left: 22px; color: #555; }
+  .shaded { background: #eaeded; font-weight: bold; }
+  .total { background: #2c3e50; color: white; font-weight: bold; }
+  .total input { color: white !important; }
+  .minus { color: #c0392b; }
+  .plus { color: #27ae60; }
+  input[type="text"] { width: 100%; border: none; background: transparent; text-align: right; font-family: monospace; font-size: 0.9rem; box-sizing: border-box; padding: 2px; }
+  input[type="text"]:focus { outline: 1px solid #3498db; background: #fdfefe; }
+  .correct { background: #e8f8f5 !important; color: #1e8449; font-weight: bold; border-bottom: 2px solid #27ae60 !important; }
+  .incorrect { background: #fceceb !important; color: #c0392b; font-weight: bold; border-bottom: 2px solid #e74c3c !important; }
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  button { color: white; border: none; padding: 9px 18px; font-size: 0.95rem; border-radius: 4px; cursor: pointer; }
+  button:hover { opacity: 0.88; }
+  .btn-gen { background: #3498db; } .btn-check { background: #f39c12; } .btn-sol { background: #27ae60; } .btn-print { background: #95a5a6; }
+  @media print {
+    @page { size: portrait; margin: 1.2cm; }
+    body { background: white; padding: 0; font-size: 10pt; }
+    .container { box-shadow: none; padding: 0; }
+    .button-group { display: none !important; }
+    input[type="text"] { border-bottom: 1px dotted #999; color: black !important; }
+    .text-box { background: transparent; border-left: 2px solid #999; }
+    .grid2 { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Vorwärts- und Rückwärtskalkulation</h1>
+  <div class="text-box">
+    Das Handelsunternehmen <strong id="s_firma">Müller & Co. KG</strong> kauft und verkauft <em id="s_ware">Elektromotoren</em>.
+    Berechnen Sie in <strong>Aufgabe A</strong> den Listeneinkaufspreis (Vorwärtskalkulation, Einkauf) und
+    in <strong>Aufgabe B</strong> den Listenverkaufspreis (Vorwärtskalkulation, Verkauf / Rückwärtskalkulation).
+  </div>
+
+  <div class="grid2">
+
+    <!-- TEIL A: EINKAUF (Vorwärts) -->
+    <div>
+      <h2>A – Bezugspreiskalkulation (Einkauf)</h2>
+      <table>
+        <thead><tr><th class="text-left" style="width:60%">Position</th><th style="width:15%">%</th><th style="width:25%">EUR</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Listeneinkaufspreis (LEP)</td><td></td><td class="text-right"><span id="a_lep"></span></td></tr>
+          <tr><td class="indent minus">– Lieferantenrabatt</td><td class="text-right"><span id="a_rabp"></span></td><td><input type="text" id="a_rab"></td></tr>
+          <tr class="shaded"><td class="label">= Zieleinkaufspreis (ZEP)</td><td></td><td><input type="text" id="a_zep"></td></tr>
+          <tr><td class="indent minus">– Lieferantenskonto</td><td class="text-right"><span id="a_skop"></span></td><td><input type="text" id="a_sko"></td></tr>
+          <tr class="shaded"><td class="label">= Bareinkaufspreis (BEP)</td><td></td><td><input type="text" id="a_bep"></td></tr>
+          <tr><td class="indent plus">+ Bezugskosten</td><td></td><td class="text-right"><span id="a_bk"></span></td></tr>
+          <tr class="total"><td>= Bezugspreis / Einstandspreis</td><td></td><td><input type="text" id="a_bez"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TEIL B: VERKAUF (Vorwärts) -->
+    <div>
+      <h2>B – Verkaufspreiskalkulation (Verkauf)</h2>
+      <table>
+        <thead><tr><th class="text-left" style="width:60%">Position</th><th style="width:15%">%</th><th style="width:25%">EUR</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Bezugspreis / Einstandspreis</td><td></td><td class="text-right"><span id="b_bez"></span></td></tr>
+          <tr><td class="indent plus">+ Handlungskosten</td><td class="text-right"><span id="b_hkp"></span></td><td><input type="text" id="b_hk"></td></tr>
+          <tr class="shaded"><td class="label">= Selbstkosten</td><td></td><td><input type="text" id="b_sk"></td></tr>
+          <tr><td class="indent plus">+ Gewinnzuschlag</td><td class="text-right"><span id="b_gewp"></span></td><td><input type="text" id="b_gew"></td></tr>
+          <tr class="shaded"><td class="label">= Barverkaufspreis (BVP)</td><td></td><td><input type="text" id="b_bvp"></td></tr>
+          <tr><td class="indent plus">+ Kundenskonto</td><td class="text-right"><span id="b_skop"></span></td><td><input type="text" id="b_sko"></td></tr>
+          <tr class="shaded"><td class="label">= Zielverkaufspreis (ZVP)</td><td></td><td><input type="text" id="b_zvp"></td></tr>
+          <tr><td class="indent plus">+ Kundenrabatt</td><td class="text-right"><span id="b_rabp"></span></td><td><input type="text" id="b_rab"></td></tr>
+          <tr class="total"><td>= Listenverkaufspreis (LVP)</td><td></td><td><input type="text" id="b_lvp"></td></tr>
+        </tbody>
+      </table>
+
+      <!-- RÜCKWÄRTS -->
+      <h2>C – Rückwärtskalkulation</h2>
+      <p style="font-size:0.9rem;">Der Markt erlaubt einen <strong>Listenverkaufspreis von max. <span id="c_max_lvp"></span> EUR</strong>. Welcher Barverkaufspreis und welche Selbstkosten ergeben sich?</p>
+      <table>
+        <thead><tr><th class="text-left" style="width:60%">Position</th><th style="width:15%">%</th><th style="width:25%">EUR</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Listenverkaufspreis (max.)</td><td></td><td class="text-right"><span id="c_lvp"></span></td></tr>
+          <tr><td class="indent minus">– Kundenrabatt</td><td class="text-right"><span id="c_rabp"></span></td><td><input type="text" id="c_rab"></td></tr>
+          <tr class="shaded"><td class="label">= Zielverkaufspreis</td><td></td><td><input type="text" id="c_zvp"></td></tr>
+          <tr><td class="indent minus">– Kundenskonto</td><td class="text-right"><span id="c_skop"></span></td><td><input type="text" id="c_sko"></td></tr>
+          <tr class="shaded"><td class="label">= Barverkaufspreis</td><td></td><td><input type="text" id="c_bvp"></td></tr>
+          <tr><td class="indent minus">– Gewinnzuschlag</td><td class="text-right"><span id="c_gewp"></span></td><td><input type="text" id="c_gew"></td></tr>
+          <tr class="total"><td>= max. Selbstkosten</td><td></td><td><input type="text" id="c_sk"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="button-group">
+    <button class="btn-gen" onclick="generate()">🔄 Neue Zahlen</button>
+    <button class="btn-check" onclick="check()">✅ Eingaben prüfen</button>
+    <button class="btn-sol" onclick="solve()">👁️ Lösungen einfügen</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+  </div>
+</div>
+
+<script>
+const fmt = v => new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const firmen = ['Müller & Co. KG','Schulze Handels OHG','Becker GmbH & Co.','Richter Großhandel AG','Neumann Vertriebs GmbH'];
+const waren = ['Elektromotoren','Hydraulikpumpen','Werkzeugmaschinen','Bürogeräte','Laborgeräte','Sanitärarmaturen'];
+let sol = {};
+
+function generate() {
+  document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('correct','incorrect');});
+  sol = {};
+  document.getElementById('s_firma').innerText = firmen[ri(0,firmen.length-1)];
+  document.getElementById('s_ware').innerText = waren[ri(0,waren.length-1)];
+
+  // TEIL A (Einkauf)
+  const lep = ri(20,200)*10;
+  const pRabA = [5,10,10,15,20][ri(0,4)];
+  const pSkoA = [2,2,3][ri(0,2)];
+  const bk = ri(1,10)*10;
+
+  const rabA = lep*pRabA/100;
+  const zep = lep-rabA;
+  const skoA = zep*pSkoA/100;
+  const bep = zep-skoA;
+  const bez = bep+bk;
+
+  document.getElementById('a_lep').innerText = fmt(lep);
+  document.getElementById('a_rabp').innerText = pRabA+' %';
+  document.getElementById('a_skop').innerText = pSkoA+' %';
+  document.getElementById('a_bk').innerText = fmt(bk);
+  sol['a_rab'] = fmt(rabA);
+  sol['a_zep'] = fmt(zep);
+  sol['a_sko'] = fmt(skoA);
+  sol['a_bep'] = fmt(bep);
+  sol['a_bez'] = fmt(bez);
+
+  // TEIL B (Verkauf)
+  const pHK = ri(20,50);
+  const pGew = ri(10,30);
+  const pSkoB = [2,2,3][ri(0,2)];
+  const pRabB = [5,10,10,15,20][ri(0,4)];
+
+  const hk = bez*pHK/100;
+  const sk = bez+hk;
+  const gew = sk*pGew/100;
+  const bvp = sk+gew;
+  // Aufschlagsrechnung: ZVP × (1-sko%) = BVP → ZVP = BVP/(1-sko%)
+  const zvp = bvp/(1-pSkoB/100);
+  const skoB = zvp-bvp;
+  const lvp = zvp/(1-pRabB/100);
+  const rabB = lvp-zvp;
+
+  document.getElementById('b_bez').innerText = fmt(bez);
+  document.getElementById('b_hkp').innerText = pHK+' %';
+  document.getElementById('b_gewp').innerText = pGew+' %';
+  document.getElementById('b_skop').innerText = pSkoB+' %';
+  document.getElementById('b_rabp').innerText = pRabB+' %';
+  sol['b_hk'] = fmt(hk);
+  sol['b_sk'] = fmt(sk);
+  sol['b_gew'] = fmt(gew);
+  sol['b_bvp'] = fmt(bvp);
+  sol['b_sko'] = fmt(skoB);
+  sol['b_zvp'] = fmt(zvp);
+  sol['b_rab'] = fmt(rabB);
+  sol['b_lvp'] = fmt(lvp);
+
+  // TEIL C Rückwärts (etwas anderer Max-LVP)
+  const maxLvp = Math.round(lvp*ri(95,110)/100/10)*10;
+  const cZvp = maxLvp*(1-pRabB/100);
+  const cBvp = cZvp*(1-pSkoB/100);
+  const cGew = cBvp*(pGew/(100+pGew));
+  const cSk = cBvp-cGew;
+
+  document.getElementById('c_max_lvp').innerText = fmt(maxLvp);
+  document.getElementById('c_lvp').innerText = fmt(maxLvp);
+  document.getElementById('c_rabp').innerText = pRabB+' %';
+  document.getElementById('c_skop').innerText = pSkoB+' %';
+  document.getElementById('c_gewp').innerText = pGew+' %';
+  sol['c_rab'] = fmt(maxLvp-cZvp);
+  sol['c_zvp'] = fmt(cZvp);
+  sol['c_sko'] = fmt(cZvp-cBvp);
+  sol['c_bvp'] = fmt(cBvp);
+  sol['c_gew'] = fmt(cGew);
+  sol['c_sk'] = fmt(cSk);
+}
+
+function check() {
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.classList.remove('correct','incorrect');
+    const s=(sol[inp.id]||'').replace(/\s/g,'');
+    const u=inp.value.trim().replace(/\s/g,'');
+    if(!s){if(!u)inp.classList.add('correct');else inp.classList.add('incorrect');}
+    else{inp.classList.add(u===s?'correct':'incorrect');}
+  });
+}
+function solve(){
+  document.querySelectorAll('input').forEach(inp=>{
+    if(sol[inp.id]!==undefined)inp.value=sol[inp.id];
+    inp.classList.remove('incorrect');inp.classList.add('correct');
+  });
+}
+generate();
+</script>
+</body>
+</html>

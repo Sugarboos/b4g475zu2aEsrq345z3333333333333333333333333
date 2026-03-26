@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout: Deckungsbeitrag & Break-Even</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; color: #2c3e50; padding: 1rem; max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+  h2 { font-size: 1.05rem; margin-top: 1.5rem; color: #2c3e50; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
+  .container { background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem; }
+  .text-box { background: #ecf0f1; border-left: 4px solid #3498db; padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 1rem; }
+  th, td { border: 1px solid black; padding: 5px 9px; vertical-align: middle; }
+  th { background: #f2f4f4; font-weight: bold; text-align: center; }
+  .label { font-weight: 500; }
+  .indent { padding-left: 22px; color: #444; }
+  .shaded { background: #eaeded; font-weight: bold; }
+  .pos { background: #d5f5e3; font-weight: bold; }
+  .neg { background: #fceceb; font-weight: bold; }
+  input[type="text"] { width: 100%; border: none; background: transparent; text-align: right; font-family: monospace; font-size: 0.9rem; box-sizing: border-box; padding: 2px; }
+  input[type="text"]:focus { outline: 1px solid #3498db; background: #fdfefe; }
+  .correct { background: #e8f8f5 !important; color: #1e8449; font-weight: bold; border-bottom: 2px solid #27ae60 !important; }
+  .incorrect { background: #fceceb !important; color: #c0392b; font-weight: bold; border-bottom: 2px solid #e74c3c !important; }
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  button { color: white; border: none; padding: 9px 18px; font-size: 0.95rem; border-radius: 4px; cursor: pointer; }
+  button:hover { opacity: 0.88; }
+  .btn-gen { background: #3498db; } .btn-check { background: #f39c12; } .btn-sol { background: #27ae60; } .btn-print { background: #95a5a6; }
+  @media print {
+    @page { size: portrait; margin: 1.2cm; }
+    body { background: white; padding: 0; font-size: 10pt; }
+    .container { box-shadow: none; padding: 0; }
+    .button-group { display: none !important; }
+    input[type="text"] { border-bottom: 1px dotted #999; color: black !important; }
+    .text-box { background: transparent; border-left: 2px solid #999; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Deckungsbeitragsrechnung & Break-Even-Analyse</h1>
+
+  <div class="text-box">
+    Die <strong id="s_firma">Allfit GmbH</strong> produziert <span id="s_produkte">zwei Produkte</span>.
+    Nettoverkaufspreis A: <strong><span id="s_pA"></span> EUR</strong>, variable Stückkosten A: <strong><span id="s_vkA"></span> EUR</strong>, Absatz A: <strong><span id="s_xA"></span> Stück</strong>.<br>
+    Nettoverkaufspreis B: <strong><span id="s_pB"></span> EUR</strong>, variable Stückkosten B: <strong><span id="s_vkB"></span> EUR</strong>, Absatz B: <strong><span id="s_xB"></span> Stück</strong>.<br>
+    Fixkosten gesamt: <strong><span id="s_kfix"></span> EUR</strong> pro Periode.
+  </div>
+
+  <!-- A: Stückdeckungsbeitrag -->
+  <h2>Teil A – Stückdeckungsbeiträge</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="text-left" style="width:40%">Position</th>
+        <th>Produkt A (EUR/Stück)</th>
+        <th>Produkt B (EUR/Stück)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="label">Nettoverkaufspreis (p)</td><td class="text-right"><span id="tA_p"></span></td><td class="text-right"><span id="tB_p"></span></td></tr>
+      <tr><td class="indent">– variable Stückkosten (k_v)</td><td class="text-right"><span id="tA_kv"></span></td><td class="text-right"><span id="tB_kv"></span></td></tr>
+      <tr class="shaded"><td class="label">= Stückdeckungsbeitrag (db)</td><td><input type="text" id="tA_db"></td><td><input type="text" id="tB_db"></td></tr>
+      <tr><td class="label">Absatzmenge (x)</td><td class="text-right"><span id="tA_x"></span></td><td class="text-right"><span id="tB_x"></span></td></tr>
+      <tr class="shaded"><td class="label">= Gesamtdeckungsbeitrag (DB = db × x)</td><td><input type="text" id="tA_DB"></td><td><input type="text" id="tB_DB"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- B: Gesamtergebnis -->
+  <h2>Teil B – Betriebsergebnis der Periode</h2>
+  <table>
+    <thead><tr><th class="text-left" style="width:60%">Position</th><th>EUR</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Gesamtdeckungsbeitrag Produkt A</td><td><input type="text" id="b_DBA"></td></tr>
+      <tr><td class="label">+ Gesamtdeckungsbeitrag Produkt B</td><td><input type="text" id="b_DBB"></td></tr>
+      <tr class="shaded"><td class="label">= Gesamtdeckungsbeitrag (DB gesamt)</td><td><input type="text" id="b_DBges"></td></tr>
+      <tr><td class="indent">– Fixkosten (K_fix)</td><td class="text-right"><span id="b_kfix"></span></td></tr>
+      <tr id="row_ergebnis"><td class="label">= Betriebsergebnis</td><td><input type="text" id="b_ergebnis"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- C: Break-Even -->
+  <h2>Teil C – Break-Even-Point (Gewinnschwelle)</h2>
+  <p style="font-size:0.92rem;">Der Break-Even-Point (BEP) ist die Menge, bei der <strong>Gesamtdeckungsbeitrag = Fixkosten</strong>. Formel: <em>BEP = K_fix ÷ db</em></p>
+  <table>
+    <thead><tr><th class="text-left" style="width:60%">Position</th><th>Produkt A</th><th>Produkt B</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Fixkosten (= gesamt, anteilig nach DB-Anteil)</td><td class="text-right"><span id="c_fixA"></span></td><td class="text-right"><span id="c_fixB"></span></td></tr>
+      <tr><td class="label">Stückdeckungsbeitrag (db)</td><td class="text-right"><span id="c_dbA"></span></td><td class="text-right"><span id="c_dbB"></span></td></tr>
+      <tr class="shaded"><td class="label">= BEP in Stück (K_fix ÷ db)</td><td><input type="text" id="c_bepA"></td><td><input type="text" id="c_bepB"></td></tr>
+      <tr><td class="label">Geplanter Absatz (x)</td><td class="text-right"><span id="c_xA"></span></td><td class="text-right"><span id="c_xB"></span></td></tr>
+      <tr><td class="label">Sicherheitsmarge (x – BEP)</td><td><input type="text" id="c_sichA"></td><td><input type="text" id="c_sichB"></td></tr>
+    </tbody>
+  </table>
+
+  <div class="button-group">
+    <button class="btn-gen" onclick="generate()">🔄 Neue Zahlen</button>
+    <button class="btn-check" onclick="check()">✅ Eingaben prüfen</button>
+    <button class="btn-sol" onclick="solve()">👁️ Lösungen einfügen</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+  </div>
+</div>
+
+<script>
+const fmt2 = v => new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const fmt0 = v => new Intl.NumberFormat('de-DE').format(v);
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const firmen = ['Allfit GmbH','Bergmann OHG','Kreuzfeld AG','Weber Maschinenbau','Schneider GmbH'];
+let sol = {};
+
+function generate() {
+  document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('correct','incorrect');});
+  sol={};
+  document.getElementById('s_firma').innerText = firmen[ri(0,firmen.length-1)];
+
+  const pA = ri(30,200)*2;
+  const kvA_pct = ri(50,75); // variable costs as % of price
+  const kvA = Math.round(pA*kvA_pct/100/2)*2;
+  const dbA = pA-kvA;
+  const xA = ri(500,2000)*10;
+  const DBA = dbA*xA;
+
+  const pB = ri(50,300)*2;
+  const kvB_pct = ri(45,70);
+  const kvB = Math.round(pB*kvB_pct/100/2)*2;
+  const dbB = pB-kvB;
+  const xB = ri(300,1500)*10;
+  const DBB = dbB*xB;
+
+  const DBges = DBA+DBB;
+  // Fixkosten so wählen dass Ergebnis positiv ist (zwischen 30-60% von DBges)
+  const kfix = Math.round(DBges*ri(30,60)/100/1000)*1000;
+  const ergebnis = DBges-kfix;
+
+  // BEP: anteilig nach DB-Beitrag
+  const anteilA = DBA/DBges;
+  const fixA = Math.round(kfix*anteilA/100)*100;
+  const fixB = kfix-fixA;
+  const bepA = fixA/dbA;
+  const bepB = fixB/dbB;
+  const sichA = xA-bepA;
+  const sichB = xB-bepB;
+
+  // Fill given
+  ['s_pA','tA_p'].forEach(id=>document.getElementById(id).innerText=fmt2(pA));
+  ['s_pB','tB_p'].forEach(id=>document.getElementById(id).innerText=fmt2(pB));
+  ['s_vkA','tA_kv'].forEach(id=>document.getElementById(id).innerText=fmt2(kvA));
+  ['s_vkB','tB_kv'].forEach(id=>document.getElementById(id).innerText=fmt2(kvB));
+  ['s_xA','tA_x','c_xA'].forEach(id=>document.getElementById(id).innerText=fmt0(xA));
+  ['s_xB','tB_x','c_xB'].forEach(id=>document.getElementById(id).innerText=fmt0(xB));
+  ['s_kfix','b_kfix'].forEach(id=>document.getElementById(id).innerText=fmt0(kfix));
+  document.getElementById('c_fixA').innerText=fmt0(fixA);
+  document.getElementById('c_fixB').innerText=fmt0(fixB);
+  ['c_dbA'].forEach(id=>document.getElementById(id).innerText=fmt2(dbA));
+  ['c_dbB'].forEach(id=>document.getElementById(id).innerText=fmt2(dbB));
+
+  // Color the result row
+  const row = document.getElementById('row_ergebnis');
+  row.className = ergebnis>=0?'pos':'neg';
+
+  // Solutions
+  sol['tA_db'] = fmt2(dbA); sol['tB_db'] = fmt2(dbB);
+  sol['tA_DB'] = fmt0(DBA); sol['tB_DB'] = fmt0(DBB);
+  sol['b_DBA'] = fmt0(DBA); sol['b_DBB'] = fmt0(DBB);
+  sol['b_DBges'] = fmt0(DBges);
+  sol['b_ergebnis'] = fmt0(ergebnis);
+  sol['c_bepA'] = fmt0(Math.round(bepA));
+  sol['c_bepB'] = fmt0(Math.round(bepB));
+  sol['c_sichA'] = fmt0(Math.round(sichA));
+  sol['c_sichB'] = fmt0(Math.round(sichB));
+}
+
+function check() {
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.classList.remove('correct','incorrect');
+    const s=(sol[inp.id]||'').replace(/\s/g,'');
+    const u=inp.value.trim().replace(/\s/g,'');
+    if(!s){if(!u)inp.classList.add('correct');else inp.classList.add('incorrect');}
+    else{inp.classList.add(u===s?'correct':'incorrect');}
+  });
+}
+function solve(){
+  document.querySelectorAll('input').forEach(inp=>{
+    if(sol[inp.id]!==undefined)inp.value=sol[inp.id];
+    inp.classList.remove('incorrect');inp.classList.add('correct');
+  });
+}
+generate();
+</script>
+</body>
+</html>

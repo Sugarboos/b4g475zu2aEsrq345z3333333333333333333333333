@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BWR HF7 - Original 9-Spalten-Ergebnistabelle</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fc;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #bdc3c7;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .text-box {
+            background-color: #ecf0f1;
+            border-left: 4px solid var(--accent-color);
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            font-size: 1rem;
+        }
+
+        /* 9-Spalten-Tabelle Original Image Style */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            background-color: white;
+            border: 2px solid black;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 4px 6px;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f2f4f4;
+            color: black;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Spezial-Borders für die großen Blöcke */
+        .border-right-thick {
+            border-right: 2px solid black;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 3px;
+            border: none;
+            background-color: transparent;
+            text-align: right;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"]:focus {
+            outline: 1px solid var(--accent-color);
+            background-color: #fdfefe;
+        }
+
+        .correct {
+            background-color: #e8f8f5 !important;
+            border-bottom: 2px solid var(--success-color) !important;
+            color: #1e8449;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            background-color: #fceceb !important;
+            border-bottom: 2px solid var(--danger-color) !important;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .shaded {
+            background-color: #eaeded;
+        }
+
+        .button-group {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-gen {
+            background-color: #3498db;
+        }
+
+        .btn-check {
+            background-color: #f39c12;
+        }
+
+        .btn-sol {
+            background-color: #27ae60;
+        }
+
+        .btn-print {
+            background-color: #95a5a6;
+        }
+
+        #solution-text {
+            display: none;
+            margin-top: 1.5rem;
+            background-color: #e8f5e9;
+            padding: 1.5rem;
+            border-left: 4px solid #27ae60;
+            font-size: 0.95rem;
+        }
+
+        @media print {
+            @page {
+                size: landscape;
+                margin: 1cm;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+                font-size: 10pt;
+                max-width: 100%;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                overflow: visible;
+            }
+
+            h1 {
+                font-size: 14pt;
+                border-bottom: 1px solid black;
+                margin-bottom: 10px;
+            }
+
+            table {
+                width: 100%;
+                font-size: 10pt;
+                margin-top: 5px;
+                page-break-inside: avoid;
+            }
+
+            th,
+            td {
+                padding: 3px;
+            }
+
+            .button-group,
+            #solution-text,
+            .text-box,
+            h2,
+            p {
+                display: none !important;
+            }
+
+            input[type="text"] {
+                font-size: 10pt;
+                padding: 1px;
+                color: black !important;
+                background: transparent !important;
+                border: none !important;
+                border-bottom: 1px dotted #ccc !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Vollständige 9-Spalten-Ergebnistabelle (Original-Standard)</h1>
+
+        <h2>Situation & Zusatzinformationen</h2>
+        <div class="text-box">
+            <p>Die Geschäftsführerin Frau Müller lässt sich das aktuelle Betriebsergebnis der <i>Müller & Schmidt
+                    OHG</i> erklären. Da sie die Preise für das nächste Jahr neu kalkulieren muss, ist sie mit den
+                reinen Finanzbuchhaltungsdaten nicht zufrieden.</p>
+            <p>„Unsere Rechtsform, die OHG, stellt hier ein Problem dar. Angestellte Geschäftsführer in vergleichbaren
+                Unternehmen, zum Beispiel einer GmbH, verdienen momentan ein Geschäftsführergehalt von <b><span
+                        id="t_ulohn_2">80.000</span> EUR</b> pro Jahr. Weil wir Inhaber der OHG sind, zahlen wir uns
+                kein Gehalt aus und verbuchen folglich auch keine Personalaufwendungen dafür in der FIBU. In der
+                Kostenrechnung für die Preiskalkulation müssen wir diese <b><span id="t_ulohn">80.000</span> EUR</b>
+                aber als <i>Kalkulatorischen Unternehmerlohn</i> berücksichtigen.“</p>
+            <p>„Außerdem“, ergänzt Herr Schmidt, „ist mir die Berechnung der Abschreibungen ein Dorn im Auge. Um Steuern
+                zu sparen, haben wir in der Finanzbuchhaltung die maximale steuerrechtliche Abschreibung von <b><span
+                        id="t_afa_fibu">150.000</span> EUR</b> gebucht. Ich weiß aber, dass unsere Maschinen
+                (Anschaffungswert <b><span id="t_afa_wert">750.000</span> EUR</b>) in Realität eine durchschnittliche
+                Nutzungsdauer von <b><span id="t_afa_jahre">10</span> Jahren</b> haben. Wenn wir unsere Preise mit
+                diesen Fantasieabschreibungen kalkulieren, werden wir zu teuer auf dem Markt.“</p>
+            <p>Frau Müller nickt. „Genau wie mit den Zinsen. Nur die Bankzinsen für Darlehen sind in der FIBU erfasst
+                (<span id="t_zins_fibu">45.000</span> EUR). Am freien Kapitalmarkt würden wir zurzeit <b><span
+                        id="t_zsatz">5</span> % Zinsen</b> für eine sichere Geldanlage bekommen. Wenn das gesamte
+                notwendige Betriebsvermögen unserer Firma (<span id="t_kapital">2.000.000</span> EUR) fremdfinanziert
+                wäre, müssten wir bei diesem Zinssatz jährlich Zinsen zahlen. Das müssen wir als kalkulatorische Kosten
+                berücksichtigen.“</p>
+            <p><strong>Zusätzliche Info:</strong> Die FIBU weist eine Bestandsmehrung an unfertigen und fertigen
+                Erzeugnissen aus. Diese sind in der KLR als echte betriebsbedingte Leistung zu werten.</p>
+        </div>
+
+        <p>Übertragen Sie alle Aufwendungen und Erträge und führen Sie die Abgrenzungsrechnung durch.</p>
+
+        <form id="abgrenzungForm" autocomplete="off">
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="6">ERGEBNISTABELLE betriebsbezogene ABGRENZUNG</th>
+                        <th colspan="3">Jahr 20..</th>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="border-right-thick">R E C H N U N G S K R E I S &nbsp; I</th>
+                        <th colspan="6">R E C H N U N G S K R E I S &nbsp; II</th>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="border-right-thick text-left">
+                            Ergebnisrechnung der<br>Geschäftsbuchführung (G.u.V.)
+                        </th>
+                        <th colspan="4" class="border-right-thick">Abgrenzungsbereich</th>
+                        <th colspan="2">KLR-Bereich</th>
+                    </tr>
+                    <tr>
+                        <th rowspan="2" class="text-left" style="width:25%">Konto/Bezeichnung</th>
+                        <th rowspan="2" style="width:8%">Aufwand</th>
+                        <th rowspan="2" class="border-right-thick" style="width:8%">Ertrag</th>
+                        <th colspan="2" style="width:16%">Unternehmensbez-<br>Abgrenzung</th>
+                        <th colspan="2" class="border-right-thick" style="width:16%">Kostenrechn.<br>Korrekturen</th>
+                        <th colspan="2" style="width:17%">Betr.Ergebnis<br>Rechnung</th>
+                    </tr>
+                    <tr>
+                        <th>Aufwand</th>
+                        <th>Ertrag</th>
+                        <th>Aufw.<br>GB</th>
+                        <th class="border-right-thick">verr.<br>Kost.</th>
+                        <th>Kosten</th>
+                        <th>Leistung</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- ERTRÄGE -->
+                    <tr>
+                        <td>Umsatzerlöse</td>
+                        <td></td>
+                        <td class="text-right border-right-thick" id="v_umsatz">3.500.000</td>
+                        <td><input type="text" id="ub_a_ums"></td>
+                        <td><input type="text" id="ub_e_ums"></td>
+                        <td><input type="text" id="kk_a_ums"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_ums"></td>
+                        <td><input type="text" id="kl_k_ums"></td>
+                        <td><input type="text" id="kl_l_ums"></td>
+                    </tr>
+                    <tr>
+                        <td>Best. Veränderung fert.Erzeug.</td>
+                        <td></td>
+                        <td class="text-right border-right-thick" id="v_bestand">250.000</td>
+                        <td><input type="text" id="ub_a_bes"></td>
+                        <td><input type="text" id="ub_e_bes"></td>
+                        <td><input type="text" id="kk_a_bes"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_bes"></td>
+                        <td><input type="text" id="kl_k_bes"></td>
+                        <td><input type="text" id="kl_l_bes"></td>
+                    </tr>
+                    <tr>
+                        <td>Erträge Beteiligungen/Zinsen</td>
+                        <td></td>
+                        <td class="text-right border-right-thick" id="v_zins_e">15.000</td>
+                        <td><input type="text" id="ub_a_ze"></td>
+                        <td><input type="text" id="ub_e_ze"></td>
+                        <td><input type="text" id="kk_a_ze"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_ze"></td>
+                        <td><input type="text" id="kl_k_ze"></td>
+                        <td><input type="text" id="kl_l_ze"></td>
+                    </tr>
+
+                    <!-- AUFWENDUNGEN -->
+                    <tr>
+                        <td>Rohstoff Aufw.</td>
+                        <td class="text-right" id="v_roh">1.200.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_roh"></td>
+                        <td><input type="text" id="ub_e_roh"></td>
+                        <td><input type="text" id="kk_a_roh"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_roh"></td>
+                        <td><input type="text" id="kl_k_roh"></td>
+                        <td><input type="text" id="kl_l_roh"></td>
+                    </tr>
+                    <tr>
+                        <td>Personalaufwendungen</td>
+                        <td class="text-right" id="v_pers">850.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_per"></td>
+                        <td><input type="text" id="ub_e_per"></td>
+                        <td><input type="text" id="kk_a_per"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_per"></td>
+                        <td><input type="text" id="kl_k_per"></td>
+                        <td><input type="text" id="kl_l_per"></td>
+                    </tr>
+                    <tr style="font-weight:bold;">
+                        <td>Kalk. Unternehmerlohn</td>
+                        <td class="text-right"></td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_ul"></td>
+                        <td><input type="text" id="ub_e_ul"></td>
+                        <td><input type="text" id="kk_a_ul"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_ul"></td>
+                        <td><input type="text" id="kl_k_ul"></td>
+                        <td><input type="text" id="kl_l_ul"></td>
+                    </tr>
+                    <tr style="font-weight:bold;">
+                        <td>Abschreibungen Anlagen</td>
+                        <td class="text-right" id="v_afa_fibu">150.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_afa"></td>
+                        <td><input type="text" id="ub_e_afa"></td>
+                        <td><input type="text" id="kk_a_afa"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_afa"></td>
+                        <td><input type="text" id="kl_k_afa"></td>
+                        <td><input type="text" id="kl_l_afa"></td>
+                    </tr>
+                    <tr style="font-weight:bold;">
+                        <td>Zinsaufwand</td>
+                        <td class="text-right" id="v_zins_fibu">45.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_zins"></td>
+                        <td><input type="text" id="ub_e_zins"></td>
+                        <td><input type="text" id="kk_a_zins"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_zins"></td>
+                        <td><input type="text" id="kl_k_zins"></td>
+                        <td><input type="text" id="kl_l_zins"></td>
+                    </tr>
+                    <tr>
+                        <td>Mietaufwand</td>
+                        <td class="text-right" id="v_miete">80.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_mie"></td>
+                        <td><input type="text" id="ub_e_mie"></td>
+                        <td><input type="text" id="kk_a_mie"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_mie"></td>
+                        <td><input type="text" id="kl_k_mie"></td>
+                        <td><input type="text" id="kl_l_mie"></td>
+                    </tr>
+                    <tr>
+                        <td>Spenden (betriebsfremd)</td>
+                        <td class="text-right" id="v_spende">25.000</td>
+                        <td class="border-right-thick"></td>
+                        <td><input type="text" id="ub_a_spe"></td>
+                        <td><input type="text" id="ub_e_spe"></td>
+                        <td><input type="text" id="kk_a_spe"></td>
+                        <td class="border-right-thick"><input type="text" id="kk_e_spe"></td>
+                        <td><input type="text" id="kl_k_spe"></td>
+                        <td><input type="text" id="kl_l_spe"></td>
+                    </tr>
+
+                    <!-- SUMMEN UND SALDEN -->
+                    <tr style="height: 10px;">
+                        <td colspan="9" style="border: none;"></td>
+                    </tr>
+                    <tr class="shaded">
+                        <td>Summe</td>
+                        <td class="text-right" id="sf_a"></td>
+                        <td class="text-right border-right-thick" id="sf_e"></td>
+                        <td><input type="text" id="su_a"></td>
+                        <td><input type="text" id="su_e"></td>
+                        <td><input type="text" id="skr_a"></td>
+                        <td class="border-right-thick"><input type="text" id="skr_k"></td>
+                        <td><input type="text" id="skl_k"></td>
+                        <td><input type="text" id="skl_l"></td>
+                    </tr>
+                    <tr class="shaded">
+                        <td>Ergebnis (Saldo)</td>
+                        <td colspan="2" class="text-center border-right-thick"><input type="text" id="saldo_fibu"
+                                placeholder=""></td>
+                        <td colspan="2" class="text-center"><input type="text" id="saldo_ub" placeholder=""></td>
+                        <td colspan="2" class="text-center border-right-thick"><input type="text" id="saldo_kk"
+                                placeholder=""></td>
+                        <td colspan="2" class="text-center"><input type="text" id="saldo_klr" placeholder=""></td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+
+        <div class="button-group">
+            <button class="btn-gen" onclick="generateRandomData()">🔄 Neue Zahlen</button>
+            <button class="btn-check" onclick="checkAnswers()">✅ Eingaben prüfen</button>
+            <button class="btn-sol" onclick="showSolutions()">👁️ Lösungen einfügen</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+        </div>
+
+        <div id="solution-text">
+            <h3>Hinweise zur 9-Spalten-Tabelle:</h3>
+            <ul>
+                <li>Tragen Sie betriebsfremde/außerordentliche Erträge in <i>Unternehmensbez- Abgrenzung (Ertrag)</i>
+                    ein.</li>
+                <li>Tragen Sie betriebsfremde/außerordentliche Aufwendungen in <i>Unternehmensbez- Abgrenzung
+                        (Aufwand)</i> ein.</li>
+                <li>FIBU-Zahlen für Anderskosten werden in <i>Kostenrechn. Korrekturen (Aufw. GB)</i> ausgeschieden
+                    (links).</li>
+                <li>Kalkulatorische Zahlen für Anders- oder Zusatzkosten werden in <i>Kostenrechn. Korrekturen (verr.
+                        Kost.)</i> erfasst (rechts).</li>
+                <li>Echte Grundkosten und kalkulierte Kosten gehen in <i>Betr.Ergebnis Rechnung (Kosten)</i>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const formatNumber = (val) => new Intl.NumberFormat('de-DE').format(val);
+        function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        let solutions = {};
+
+        function generateRandomData() {
+            document.getElementById('solution-text').style.display = 'none';
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(i => { i.value = ''; i.classList.remove('correct', 'incorrect'); solutions[i.id] = ''; });
+
+            const umsatz = randomInt(2000, 6000) * 1000;
+            const bestand = randomInt(50, 400) * 1000;
+            const zins_e = randomInt(5, 30) * 1000;
+
+            const roh = randomInt(500, 1500) * 1000;
+            const pers = randomInt(500, 1200) * 1000;
+            const miete = randomInt(40, 100) * 1000;
+            const spende = randomInt(10, 50) * 1000;
+
+            const ulohn = randomInt(60, 120) * 1000;
+            const afa_wert = randomInt(500, 1200) * 1000;
+            const afa_jahre = randomInt(5, 15);
+            const afa_fibu = Math.round(afa_wert * 0.2); // 20%
+            const afa_klr = Math.round(afa_wert / afa_jahre);
+
+            const kapital = randomInt(1500, 4000) * 1000;
+            const zsatz = randomInt(4, 9);
+            const zins_fibu = randomInt(20, 80) * 1000;
+            const zins_klr = Math.round(kapital * zsatz / 100);
+
+            // Update Text Variables
+            document.getElementById('t_ulohn').innerText = formatNumber(ulohn);
+            document.getElementById('t_ulohn_2').innerText = formatNumber(ulohn);
+            document.getElementById('t_afa_fibu').innerText = formatNumber(afa_fibu);
+            document.getElementById('t_afa_wert').innerText = formatNumber(afa_wert);
+            document.getElementById('t_afa_jahre').innerText = afa_jahre;
+            document.getElementById('t_zins_fibu').innerText = formatNumber(zins_fibu);
+            document.getElementById('t_kapital').innerText = formatNumber(kapital);
+            document.getElementById('t_zsatz').innerText = zsatz;
+
+            // Update FIBU table cells
+            document.getElementById('v_umsatz').innerText = formatNumber(umsatz);
+            document.getElementById('v_bestand').innerText = formatNumber(bestand);
+            document.getElementById('v_zins_e').innerText = formatNumber(zins_e);
+            document.getElementById('v_roh').innerText = formatNumber(roh);
+            document.getElementById('v_pers').innerText = formatNumber(pers);
+            document.getElementById('v_miete').innerText = formatNumber(miete);
+            document.getElementById('v_spende').innerText = formatNumber(spende);
+            document.getElementById('v_afa_fibu').innerText = formatNumber(afa_fibu);
+            document.getElementById('v_zins_fibu').innerText = formatNumber(zins_fibu);
+
+            // Populate Solutions Object
+            // Umsatz
+            solutions['kl_l_ums'] = formatNumber(umsatz);
+
+            // Bestand
+            solutions['kl_l_bes'] = formatNumber(bestand);
+
+            // Zinsen E (Abgrenzung Ert)
+            solutions['ub_e_ze'] = formatNumber(zins_e);
+
+            // Rohstoff
+            solutions['kl_k_roh'] = formatNumber(roh);
+
+            // Personal
+            solutions['kl_k_per'] = formatNumber(pers);
+
+            // U-Lohn
+            solutions['kk_e_ul'] = formatNumber(ulohn);
+            solutions['kl_k_ul'] = formatNumber(ulohn);
+
+            // AfA
+            solutions['kk_a_afa'] = formatNumber(afa_fibu);
+            solutions['kk_e_afa'] = formatNumber(afa_klr);
+            solutions['kl_k_afa'] = formatNumber(afa_klr);
+
+            // Zinsen A
+            solutions['kk_a_zins'] = formatNumber(zins_fibu);
+            solutions['kk_e_zins'] = formatNumber(zins_klr);
+            solutions['kl_k_zins'] = formatNumber(zins_klr);
+
+            // Miete
+            solutions['kl_k_mie'] = formatNumber(miete);
+
+            // Spende
+            solutions['ub_a_spe'] = formatNumber(spende);
+
+            // Summen
+            const sf_a = roh + pers + afa_fibu + zins_fibu + miete + spende;
+            const sf_e = umsatz + bestand + zins_e;
+
+            document.getElementById('sf_a').innerText = formatNumber(sf_a);
+            document.getElementById('sf_e').innerText = formatNumber(sf_e);
+
+            const su_a = spende;
+            const su_e = zins_e;
+            solutions['su_a'] = formatNumber(su_a);
+            solutions['su_e'] = formatNumber(su_e);
+
+            const skr_a = afa_fibu + zins_fibu;
+            const skr_k = ulohn + afa_klr + zins_klr;
+            solutions['skr_a'] = formatNumber(skr_a);
+            solutions['skr_k'] = formatNumber(skr_k);
+
+            const skl_k = roh + pers + ulohn + afa_klr + zins_klr + miete;
+            const skl_l = umsatz + bestand;
+            solutions['skl_k'] = formatNumber(skl_k);
+            solutions['skl_l'] = formatNumber(skl_l);
+
+            // Salden
+            // Die typische Regel für diese Ergebnistabelle:
+            // Wenn Leistung > Kosten (oder Ertrag > Aufwand), wird der Saldo auf die kleinere Seite (links) geschrieben. 
+            // Hier machen wir es einfach als reinen Zahlwert wie IHK in Einzelbox.
+            solutions['saldo_fibu'] = formatNumber(sf_e - sf_a);
+            solutions['saldo_ub'] = formatNumber(su_e - su_a);
+            solutions['saldo_kk'] = formatNumber(skr_k - skr_a); // Zusatzkosten - Ausgeschiedene Kosten
+            solutions['saldo_klr'] = formatNumber(skl_l - skl_k);
+        }
+
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(input => {
+                input.classList.remove('correct', 'incorrect');
+                const userVal = input.value.trim();
+                const solVal = solutions[input.id] || "";
+
+                if (solVal === "" || solVal === "0") {
+                    // Empty ok
+                    if (userVal === "" || userVal === "0" || userVal === "-") input.classList.add('correct');
+                    else input.classList.add('incorrect');
+                } else {
+                    if (userVal === solVal) input.classList.add('correct');
+                    else input.classList.add('incorrect');
+                }
+            });
+        }
+
+        function showSolutions() {
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(input => {
+                input.value = solutions[input.id] || "";
+                input.classList.remove('incorrect');
+                input.classList.add('correct');
+            });
+            document.getElementById('solution-text').style.display = 'block';
+        }
+
+        // Init
+        generateRandomData();
+    </script>
+</body>
+
+</html>

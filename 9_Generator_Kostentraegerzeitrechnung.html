@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout: Kostenträgerzeitrechnung</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; color: #2c3e50; padding: 1rem; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+  .container { background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem; }
+  .text-box { background: #ecf0f1; border-left: 4px solid #3498db; padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.7; }
+  .info-block { font-size: 0.9rem; background: #fdfefe; border: 1px solid #ddd; border-radius: 6px; padding: 0.8rem 1rem; margin-bottom: 1rem; }
+  .info-block strong { color: #2980b9; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; background: white; border: 2px solid black; margin-bottom: 1rem; }
+  th, td { border: 1px solid black; padding: 4px 7px; vertical-align: middle; }
+  th { background: #f2f4f4; font-weight: bold; text-align: center; }
+  .label { font-weight: 500; }
+  .indent { padding-left: 18px; }
+  .result { font-weight: bold; background: #eaeded; }
+  .final { font-weight: bold; background: #2c3e50; color: white; }
+  .final input { color: white !important; }
+
+  .border-mid { border-right: 2px solid black !important; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  input[type="text"] { width: 100%; border: none; background: transparent; text-align: right; font-family: monospace; font-size: 0.88rem; box-sizing: border-box; padding: 2px; }
+  input[type="text"]:focus { outline: 1px solid #3498db; background: #fdfefe; }
+  .correct { background: #e8f8f5 !important; color: #1e8449; font-weight: bold; border-bottom: 2px solid #27ae60 !important; }
+  .incorrect { background: #fceceb !important; color: #c0392b; font-weight: bold; border-bottom: 2px solid #e74c3c !important; }
+
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  button { color: white; border: none; padding: 9px 18px; font-size: 0.95rem; border-radius: 4px; cursor: pointer; }
+  button:hover { opacity: 0.88; }
+  .btn-gen { background: #3498db; } .btn-check { background: #f39c12; } .btn-sol { background: #27ae60; } .btn-print { background: #95a5a6; }
+
+  /* BAB Section */
+  .bab-section { margin-bottom: 2rem; }
+  #bab-info { display: none; }
+
+  @media print {
+    @page { size: landscape; margin: 1cm; }
+    body { background: white; padding: 0; font-size: 10pt; max-width: 100%; }
+    .container { box-shadow: none; padding: 0; margin: 0; }
+    .button-group, .text-box, h1, h2, p, .info-block, .bab-section { display: none !important; }
+    input[type="text"] { border-bottom: 1px dotted #aaa; font-size: 10pt; color: black !important; }
+    table { font-size: 10pt; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Kostenträgerzeitrechnung – Workout Generator</h1>
+
+  <div class="text-box">
+    Jedes Quartal wird die <strong id="s_firma">Allfit GmbH</strong> zeigen, wie hoch die tatsächlichen Kosten (Ist) im Vergleich zu den geplanten Kosten (Normal) waren.
+    Tragen Sie alle Felder aus und berechnen Sie die Über- bzw. Unterdeckungen.
+  </div>
+
+  <!-- ZUSCHLAGSSÄTZE (gegeben, aus BAB) -->
+  <div class="info-block">
+    📊 <strong>Gegebene Werte für <span id="s_quartal">2. Quartal</span>:</strong><br>
+    Fertigungsmaterial (FM) Ist: <strong><span id="g_fm_ist"></span> EUR</strong> &nbsp;|&nbsp;
+    Fertigungslöhne (FL) Ist: <strong><span id="g_fl_ist"></span> EUR</strong><br>
+    MGK-Zuschlagssatz: <strong><span id="g_mgk_p"></span> %</strong> &nbsp;|&nbsp;
+    FGK-Zuschlagssatz: <strong><span id="g_fgk_p"></span> %</strong> &nbsp;|&nbsp;
+    VwGK-Zuschlagssatz: <strong><span id="g_vwgk_p"></span> %</strong> &nbsp;|&nbsp;
+    VtGK-Zuschlagssatz: <strong><span id="g_vtgk_p"></span> %</strong><br>
+    Minderbestand:&nbsp;<span id="g_minder_info"></span> &nbsp;|&nbsp; Umsatzerlöse (Ist): <strong><span id="g_umsatz_info"></span> EUR</strong> &nbsp;|&nbsp; Geplanter Gewinn: <strong><span id="g_gew_info"></span> EUR</strong>
+  </div>
+
+  <!-- HAUPTTABELLE: Kostenträgerzeitrechnung -->
+  <p style="font-size:0.88rem;font-style:italic;">Formular: Kostenträgerzeitrechnung – <span id="s_quartal2">2. Quartal</span></p>
+  <table>
+    <thead>
+      <tr>
+        <th class="text-left border-mid" style="width:30%">Kostenträgerzeitrechnung</th>
+        <th colspan="2" class="border-mid">Istkosten lt. BAB</th>
+        <th colspan="2" class="border-mid">Normalkosten</th>
+        <th>Üb./Unt.<br>Deckung (EUR)</th>
+      </tr>
+      <tr>
+        <th class="text-left border-mid"></th>
+        <th style="width:11%">EUR</th>
+        <th class="border-mid" style="width:7%">%</th>
+        <th style="width:11%">EUR</th>
+        <th class="border-mid" style="width:7%">%</th>
+        <th style="width:12%">EUR</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- MATERIAL -->
+      <tr>
+        <td class="label border-mid">Fertigungsmaterial</td>
+        <td class="text-right"><span id="t_fm_ist"></span></td>
+        <td class="text-center border-mid">100</td>
+        <td><input type="text" id="n_fm"></td>
+        <td class="text-center border-mid">100</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">+ Materialgemeinkosten (MGK)</td>
+        <td><input type="text" id="i_mgk_ist"></td>
+        <td class="text-right border-mid"><span id="t_mgk_p"></span></td>
+        <td><input type="text" id="n_mgk"></td>
+        <td class="text-right border-mid"><span id="t_mgk_pn"></span></td>
+        <td><input type="text" id="ü_mgk"></td>
+      </tr>
+      <tr class="result">
+        <td class="label border-mid">= Materialkosten</td>
+        <td><input type="text" id="i_matk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_matk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="ü_matk"></td>
+      </tr>
+
+      <!-- FERTIGUNG -->
+      <tr>
+        <td class="label border-mid" style="padding-top:8px;">Fertigungslöhne</td>
+        <td class="text-right"><span id="t_fl_ist"></span></td>
+        <td class="text-center border-mid">100</td>
+        <td><input type="text" id="n_fl"></td>
+        <td class="text-center border-mid">100</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">+ Fertigungsgemeinkosten (FGK)</td>
+        <td><input type="text" id="i_fgk_ist"></td>
+        <td class="text-right border-mid"><span id="t_fgk_p"></span></td>
+        <td><input type="text" id="n_fgk"></td>
+        <td class="text-right border-mid"><span id="t_fgk_pn"></span></td>
+        <td><input type="text" id="ü_fgk"></td>
+      </tr>
+      <tr class="result">
+        <td class="label border-mid">= Fertigungskosten</td>
+        <td><input type="text" id="i_fertk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_fertk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="ü_fertk"></td>
+      </tr>
+
+      <!-- HERSTELLKOSTEN -->
+      <tr style="height:6px;"><td colspan="6" style="border:none;"></td></tr>
+      <tr class="result">
+        <td class="label border-mid">Herstellkosten der prod. Menge</td>
+        <td><input type="text" id="i_hkp"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_hkp"></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">+ Minderbestand Erzeugnisse</td>
+        <td><input type="text" id="i_minder"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_minder"></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">– Mehrbestand Erzeugnisse</td>
+        <td><input type="text" id="i_mehr"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_mehr"></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr class="result">
+        <td class="label border-mid">= Herstellkosten des Umsatzes</td>
+        <td><input type="text" id="i_hku"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_hku"></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">+ VwGK</td>
+        <td><input type="text" id="i_vwgk_ist"></td>
+        <td class="text-right border-mid"><span id="t_vwgk_p"></span></td>
+        <td><input type="text" id="n_vwgk"></td>
+        <td class="text-right border-mid"><span id="t_vwgk_pn"></span></td>
+        <td><input type="text" id="ü_vwgk"></td>
+      </tr>
+      <tr>
+        <td class="indent border-mid">+ VtGK</td>
+        <td><input type="text" id="i_vtgk_ist"></td>
+        <td class="text-right border-mid"><span id="t_vtgk_p"></span></td>
+        <td><input type="text" id="n_vtgk"></td>
+        <td class="text-right border-mid"><span id="t_vtgk_pn"></span></td>
+        <td><input type="text" id="ü_vtgk"></td>
+      </tr>
+      <tr class="final">
+        <td class="label border-mid">= Selbstkosten des Umsatzes</td>
+        <td><input type="text" id="i_sk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_sk"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="ü_sk"></td>
+      </tr>
+
+      <!-- GEWINN -->
+      <tr style="height:6px;"><td colspan="6" style="border:none;"></td></tr>
+      <tr>
+        <td class="label border-mid">Umsatzerlöse</td>
+        <td class="text-right"><span id="t_umsatz"></span></td>
+        <td class="border-mid"></td>
+        <td class="text-right"><span id="t_umsatz2"></span></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr class="result">
+        <td class="label border-mid">IST-Gewinn / Geplanter Gewinn</td>
+        <td><input type="text" id="i_gewinn"></td>
+        <td class="border-mid"></td>
+        <td><input type="text" id="n_gewinn"></td>
+        <td class="border-mid"></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="label border-mid">Abweichung vom Gewinnziel</td>
+        <td colspan="5"><input type="text" id="abweichung" style="width:40%;"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="button-group">
+    <button class="btn-gen" onclick="generate()">🔄 Neue Zahlen</button>
+    <button class="btn-check" onclick="check()">✅ Eingaben prüfen</button>
+    <button class="btn-sol" onclick="solve()">👁️ Lösungen einfügen</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+  </div>
+</div>
+
+<script>
+const fmt = v => new Intl.NumberFormat('de-DE').format(Math.round(v));
+const fmtP = v => new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v);
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const firmen = ['Allfit GmbH','Bergmann OHG','Kreuzfeld AG','Weber Maschinenbau','Schneider GmbH'];
+const quartale = ['1. Quartal','2. Quartal','3. Quartal','4. Quartal'];
+let sol = {};
+
+function generate() {
+  document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('correct','incorrect');});
+  sol={};
+
+  const firma = firmen[ri(0,firmen.length-1)];
+  const quartal = quartale[ri(0,3)];
+  document.querySelectorAll('[id^="s_quartal"]').forEach(el=>el.innerText=quartal);
+  document.getElementById('s_firma').innerText=firma;
+
+  // IST-Werte (aus BAB)
+  const fm_ist = ri(100,400)*1000;
+  const fl_ist = ri(60,250)*1000;
+  const pMGK = ri(8,25);
+  const pFGK = ri(30,100);
+  const pVwGK = ri(8,20);
+  const pVtGK = ri(5,15);
+
+  const mgk_ist = Math.round(fm_ist*pMGK/100);
+  const matk_ist = fm_ist + mgk_ist;
+  const fgk_ist = Math.round(fl_ist*pFGK/100);
+  const fertk_ist = fl_ist + fgk_ist;
+  const hkp_ist = matk_ist + fertk_ist;
+
+  // Bestandsveränderung: random Minder oder Mehr (or 0)
+  const bestandstyp = ri(0,2); // 0=minder, 1=mehr, 2=keine
+  const bestand_ist = bestandstyp < 2 ? ri(1,8)*1000 : 0;
+  const minder_ist = bestandstyp===0 ? bestand_ist : 0;
+  const mehr_ist = bestandstyp===1 ? bestand_ist : 0;
+  const hku_ist = hkp_ist + minder_ist - mehr_ist;
+
+  const vwgk_ist = Math.round(hku_ist*pVwGK/100);
+  const vtgk_ist = Math.round(hku_ist*pVtGK/100);
+  const sk_ist = hku_ist + vwgk_ist + vtgk_ist;
+
+  const umsatz = ri(Math.round(sk_ist/1000)*1, Math.round(sk_ist/1000)*1 + ri(20,100))*1000;
+  const gewinn_ist = umsatz - sk_ist;
+
+  // NORMAL-Werte: leicht andere Beträge (Plan)
+  const fm_norm = Math.round(fm_ist * ri(90,110)/100/1000)*1000;
+  const fl_norm = Math.round(fl_ist * ri(90,110)/100/1000)*1000;
+  const mgk_norm = Math.round(fm_norm*pMGK/100);
+  const matk_norm = fm_norm + mgk_norm;
+  const fgk_norm = Math.round(fl_norm*pFGK/100);
+  const fertk_norm = fl_norm + fgk_norm;
+  const hkp_norm = matk_norm + fertk_norm;
+  const minder_norm = minder_ist > 0 ? Math.round(minder_ist*ri(90,110)/100/1000)*1000 : 0;
+  const mehr_norm = mehr_ist > 0 ? Math.round(mehr_ist*ri(90,110)/100/1000)*1000 : 0;
+  const hku_norm = hkp_norm + minder_norm - mehr_norm;
+  const vwgk_norm = Math.round(hku_norm*pVwGK/100);
+  const vtgk_norm = Math.round(hku_norm*pVtGK/100);
+  const sk_norm = hku_norm + vwgk_norm + vtgk_norm;
+  const gewinn_norm = umsatz - sk_norm;
+  const abweichung = gewinn_ist - gewinn_norm;
+
+  // Fill given info
+  document.getElementById('g_fm_ist').innerText = fmt(fm_ist);
+  document.getElementById('g_fl_ist').innerText = fmt(fl_ist);
+  document.getElementById('g_mgk_p').innerText = pMGK;
+  document.getElementById('g_fgk_p').innerText = pFGK;
+  document.getElementById('g_vwgk_p').innerText = pVwGK;
+  document.getElementById('g_vtgk_p').innerText = pVtGK;
+  document.getElementById('g_minder_info').innerText = bestandstyp===0 ? `Minderbestand ${fmt(minder_ist)} EUR` : bestandstyp===1 ? `Mehrbestand ${fmt(mehr_ist)} EUR` : 'keine Bestandsveränderung';
+  document.getElementById('g_umsatz_info').innerText = fmt(umsatz);
+  document.getElementById('g_gew_info').innerText = fmt(gewinn_norm);
+
+  // Fill static display cells
+  document.getElementById('t_fm_ist').innerText = fmt(fm_ist);
+  document.getElementById('t_fl_ist').innerText = fmt(fl_ist);
+  document.getElementById('t_mgk_p').innerText = pMGK;  document.getElementById('t_mgk_pn').innerText = pMGK;
+  document.getElementById('t_fgk_p').innerText = pFGK;  document.getElementById('t_fgk_pn').innerText = pFGK;
+  document.getElementById('t_vwgk_p').innerText = pVwGK; document.getElementById('t_vwgk_pn').innerText = pVwGK;
+  document.getElementById('t_vtgk_p').innerText = pVtGK; document.getElementById('t_vtgk_pn').innerText = pVtGK;
+  document.getElementById('t_umsatz').innerText = fmt(umsatz);
+  document.getElementById('t_umsatz2').innerText = fmt(umsatz);
+
+  // Solutions: IST column
+  sol['i_mgk_ist'] = fmt(mgk_ist);
+  sol['i_matk'] = fmt(matk_ist);
+  sol['i_fgk_ist'] = fmt(fgk_ist);
+  sol['i_fertk'] = fmt(fertk_ist);
+  sol['i_hkp'] = fmt(hkp_ist);
+  sol['i_minder'] = minder_ist > 0 ? fmt(minder_ist) : '';
+  sol['i_mehr'] = mehr_ist > 0 ? fmt(mehr_ist) : '';
+  sol['i_hku'] = fmt(hku_ist);
+  sol['i_vwgk_ist'] = fmt(vwgk_ist);
+  sol['i_vtgk_ist'] = fmt(vtgk_ist);
+  sol['i_sk'] = fmt(sk_ist);
+  sol['i_gewinn'] = fmt(gewinn_ist);
+
+  // Solutions: NORMAL column
+  sol['n_fm'] = fmt(fm_norm);
+  sol['n_mgk'] = fmt(mgk_norm);
+  sol['n_matk'] = fmt(matk_norm);
+  sol['n_fl'] = fmt(fl_norm);
+  sol['n_fgk'] = fmt(fgk_norm);
+  sol['n_fertk'] = fmt(fertk_norm);
+  sol['n_hkp'] = fmt(hkp_norm);
+  sol['n_minder'] = minder_norm > 0 ? fmt(minder_norm) : '';
+  sol['n_mehr'] = mehr_norm > 0 ? fmt(mehr_norm) : '';
+  sol['n_hku'] = fmt(hku_norm);
+  sol['n_vwgk'] = fmt(vwgk_norm);
+  sol['n_vtgk'] = fmt(vtgk_norm);
+  sol['n_sk'] = fmt(sk_norm);
+  sol['n_gewinn'] = fmt(gewinn_norm);
+
+  // Solutions: Über/Unterdeckung (Ist - Normal, positive = Überdeckung für GK, negative = Unterdeckung)
+  sol['ü_mgk'] = fmt(mgk_ist - mgk_norm);
+  sol['ü_matk'] = fmt(matk_ist - matk_norm);
+  sol['ü_fgk'] = fmt(fgk_ist - fgk_norm);
+  sol['ü_fertk'] = fmt(fertk_ist - fertk_norm);
+  sol['ü_vwgk'] = fmt(vwgk_ist - vwgk_norm);
+  sol['ü_vtgk'] = fmt(vtgk_ist - vtgk_norm);
+  sol['ü_sk'] = fmt(sk_ist - sk_norm);
+  sol['abweichung'] = fmt(abweichung);
+}
+
+function check() {
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.classList.remove('correct','incorrect');
+    const s=(sol[inp.id]||'').replace(/\s/g,'');
+    const u=inp.value.trim().replace(/\s/g,'');
+    if(!s){if(!u)inp.classList.add('correct');else inp.classList.add('incorrect');}
+    else{inp.classList.add(u===s?'correct':'incorrect');}
+  });
+}
+
+function solve(){
+  document.querySelectorAll('input').forEach(inp=>{
+    if(sol[inp.id]!==undefined)inp.value=sol[inp.id];
+    inp.classList.remove('incorrect');inp.classList.add('correct');
+  });
+}
+
+generate();
+</script>
+</body>
+</html>

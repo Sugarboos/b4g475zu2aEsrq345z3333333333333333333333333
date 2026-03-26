@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout: BAB (Betriebsabrechnungsbogen)</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fc;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+            border-left: 5px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        /* IHK Original Table Style */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background-color: white;
+            border: 2px solid black;
+            margin-bottom: 1.5rem;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #eef2f3;
+            color: black;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .shaded {
+            background-color: #eaeded;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 4px;
+            border: none;
+            background-color: transparent;
+            text-align: right;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus {
+            outline: 1px solid var(--accent-color);
+            background-color: #fdfefe;
+        }
+
+        .correct {
+            background-color: #e8f8f5 !important;
+            border-bottom: 2px solid var(--success-color) !important;
+            color: #1e8449;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            background-color: #fceceb !important;
+            border-bottom: 2px solid var(--danger-color) !important;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .button-group {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-gen {
+            background-color: #3498db;
+        }
+
+        .btn-check {
+            background-color: #f39c12;
+        }
+
+        .btn-sol {
+            background-color: #27ae60;
+        }
+
+        .btn-print {
+            background-color: #95a5a6;
+        }
+
+        p.task-desc {
+            font-size: 1.05rem;
+            background: #ecf0f1;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        @media print {
+            @page {
+                size: landscape;
+                margin: 1cm;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+                font-size: 11pt;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            h1 {
+                font-size: 14pt;
+                border-left: none;
+                border-bottom: 1px solid black;
+                text-align: center;
+            }
+
+            h2 {
+                font-size: 12pt;
+            }
+
+            table {
+                width: 100%;
+                font-size: 11pt;
+                page-break-inside: avoid;
+            }
+
+            .button-group {
+                display: none !important;
+            }
+
+            #info-table,
+            p.task-desc,
+            h1 small {
+                display: none !important;
+            }
+
+            input[type="text"] {
+                border-bottom: 1px dotted #ccc;
+                font-size: 11pt;
+                color: black !important;
+            }
+
+            p.task-desc {
+                background: transparent;
+                border-left: none;
+                padding: 0;
+                font-style: italic;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>1. Aufgabe</h1>
+        <p class="task-desc">Die folgenden Gemeinkosten der Allfit GmbH sollen aufgrund von Verteilungsschlüsseln auf
+            die Kostenstellen verteilt werden. <b>Ermitteln Sie</b> mit Hilfe der unten stehenden Tabelle die
+            Gemeinkosten je Kostenstelle.</p>
+
+        <!-- INFO TABELLE -->
+        <table id="info-table">
+            <thead>
+                <tr>
+                    <th class="text-left" style="width:18%">Konto</th>
+                    <th style="width:12%">Summe Gemein-<br>kosten im KLR</th>
+                    <th style="width:14%">Verteilung</th>
+                    <th style="width:14%">Material</th>
+                    <th style="width:14%">Fertigung</th>
+                    <th style="width:14%">Verwaltung</th>
+                    <th style="width:14%">Vertrieb</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Betriebsstoff-<br>aufwendungen</td>
+                    <td class="text-right"><span id="t1"></span> €</td>
+                    <td>Verhältnis</td>
+                    <td class="text-center" id="k1_m"></td>
+                    <td class="text-center" id="k1_f"></td>
+                    <td class="text-center" id="k1_v"></td>
+                    <td class="text-center" id="k1_vt"></td>
+                </tr>
+                <tr>
+                    <td>Aufwendungen für<br>Energie</td>
+                    <td class="text-right"><span id="t2"></span> €</td>
+                    <td>nach Kilo-<br>wattstunden</td>
+                    <td class="text-center" id="k2_m"></td>
+                    <td class="text-center" id="k2_f"></td>
+                    <td class="text-center" id="k2_v"></td>
+                    <td class="text-center" id="k2_vt"></td>
+                </tr>
+                <tr>
+                    <td>Fremdinstand-<br>haltung</td>
+                    <td class="text-right"><span id="t3"></span> €</td>
+                    <td>Verhältnis</td>
+                    <td class="text-center" id="k3_m"></td>
+                    <td class="text-center" id="k3_f"></td>
+                    <td class="text-center" id="k3_v"></td>
+                    <td class="text-center" id="k3_vt"></td>
+                </tr>
+                <tr>
+                    <td>Kalkulatorische<br>Abschreibungen</td>
+                    <td class="text-right"><span id="t4"></span> €</td>
+                    <td>nach Anlage-<br>werten</td>
+                    <td class="text-center" id="k4_m"></td>
+                    <td class="text-center" id="k4_f"></td>
+                    <td class="text-center" id="k4_v"></td>
+                    <td class="text-center" id="k4_vt"></td>
+                </tr>
+                <tr>
+                    <td>Mietaufwand</td>
+                    <td class="text-right"><span id="t5"></span> €</td>
+                    <td>nach Fläche<br>(qm)</td>
+                    <td class="text-center" id="k5_m"></td>
+                    <td class="text-center" id="k5_f"></td>
+                    <td class="text-center" id="k5_v"></td>
+                    <td class="text-center" id="k5_vt"></td>
+                </tr>
+                <tr>
+                    <td>Reisekosten</td>
+                    <td class="text-right"><span id="t6"></span> €</td>
+                    <td>im Verhältnis</td>
+                    <td class="text-center" id="k6_m"></td>
+                    <td class="text-center" id="k6_f"></td>
+                    <td class="text-center" id="k6_v"></td>
+                    <td class="text-center" id="k6_vt"></td>
+                </tr>
+                <tr>
+                    <td>Versicherungen</td>
+                    <td class="text-right"><span id="t7"></span> €</td>
+                    <td>im Verhältnis</td>
+                    <td class="text-center" id="k7_m"></td>
+                    <td class="text-center" id="k7_f"></td>
+                    <td class="text-center" id="k7_v"></td>
+                    <td class="text-center" id="k7_vt"></td>
+                </tr>
+                <tr>
+                    <td>Gewerbesteuer</td>
+                    <td class="text-right"><span id="t8"></span> €</td>
+                    <td>im Verhältnis</td>
+                    <td class="text-center" id="k8_m"></td>
+                    <td class="text-center" id="k8_f"></td>
+                    <td class="text-center" id="k8_v"></td>
+                    <td class="text-center" id="k8_vt"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- CALC TABELLE -->
+        <h2>Gemeinkosten je Kostenstelle Allfit GmbH</h2>
+        <table id="calc-table">
+            <thead>
+                <tr>
+                    <th class="text-left" style="width:18%">Konto</th>
+                    <th style="width:12%">Summe<br>Gemein-<br>kosten im KLR</th>
+                    <th style="width:14%">Schlüssel</th>
+                    <th style="width:14%">Material<br>€</th>
+                    <th style="width:14%">Fertigung<br>€</th>
+                    <th style="width:14%">Verwaltung<br>€</th>
+                    <th style="width:14%">Vertrieb<br>€</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Betriebsstoff-<br>aufwendungen</td>
+                    <td class="text-right"><span id="ct1"></span> €</td>
+                    <td><input type="text" class="text-center" id="key1" placeholder=""></td>
+                    <td><input type="text" id="s1_m"></td>
+                    <td><input type="text" id="s1_f"></td>
+                    <td><input type="text" id="s1_v"></td>
+                    <td><input type="text" id="s1_vt"></td>
+                </tr>
+                <tr>
+                    <td>Aufwendungen für<br>Energie</td>
+                    <td class="text-right"><span id="ct2"></span> €</td>
+                    <td><input type="text" id="key2"></td>
+                    <td><input type="text" id="s2_m"></td>
+                    <td><input type="text" id="s2_f"></td>
+                    <td><input type="text" id="s2_v"></td>
+                    <td><input type="text" id="s2_vt"></td>
+                </tr>
+                <tr>
+                    <td>Fremdinstand-<br>haltung</td>
+                    <td class="text-right"><span id="ct3"></span> €</td>
+                    <td><input type="text" id="key3"></td>
+                    <td><input type="text" id="s3_m"></td>
+                    <td><input type="text" id="s3_f"></td>
+                    <td><input type="text" id="s3_v"></td>
+                    <td><input type="text" id="s3_vt"></td>
+                </tr>
+                <tr>
+                    <td>Kalkulatorische<br>Abschreibung</td>
+                    <td class="text-right"><span id="ct4"></span> €</td>
+                    <td><input type="text" id="key4"></td>
+                    <td><input type="text" id="s4_m"></td>
+                    <td><input type="text" id="s4_f"></td>
+                    <td><input type="text" id="s4_v"></td>
+                    <td><input type="text" id="s4_vt"></td>
+                </tr>
+                <tr>
+                    <td>Mietaufwand</td>
+                    <td class="text-right"><span id="ct5"></span> €</td>
+                    <td><input type="text" id="key5"></td>
+                    <td><input type="text" id="s5_m"></td>
+                    <td><input type="text" id="s5_f"></td>
+                    <td><input type="text" id="s5_v"></td>
+                    <td><input type="text" id="s5_vt"></td>
+                </tr>
+                <tr>
+                    <td>Reisekosten</td>
+                    <td class="text-right"><span id="ct6"></span> €</td>
+                    <td><input type="text" id="key6"></td>
+                    <td><input type="text" id="s6_m"></td>
+                    <td><input type="text" id="s6_f"></td>
+                    <td><input type="text" id="s6_v"></td>
+                    <td><input type="text" id="s6_vt"></td>
+                </tr>
+                <tr>
+                    <td>Versicherungen</td>
+                    <td class="text-right"><span id="ct7"></span> €</td>
+                    <td><input type="text" id="key7"></td>
+                    <td><input type="text" id="s7_m"></td>
+                    <td><input type="text" id="s7_f"></td>
+                    <td><input type="text" id="s7_v"></td>
+                    <td><input type="text" id="s7_vt"></td>
+                </tr>
+                <tr>
+                    <td>Gewerbesteuer</td>
+                    <td class="text-right"><span id="ct8"></span> €</td>
+                    <td><input type="text" id="key8"></td>
+                    <td><input type="text" id="s8_m"></td>
+                    <td><input type="text" id="s8_f"></td>
+                    <td><input type="text" id="s8_v"></td>
+                    <td><input type="text" id="s8_vt"></td>
+                </tr>
+                <tr class="shaded">
+                    <td>Summe</td>
+                    <td class="text-right"><input type="text" id="sum_klr"></td>
+                    <td></td>
+                    <td><input type="text" id="sum_m"></td>
+                    <td><input type="text" id="sum_f"></td>
+                    <td><input type="text" id="sum_v"></td>
+                    <td><input type="text" id="sum_vt"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="button-group">
+            <button class="btn-gen" onclick="generateRandomData()">🔄 Neue Zahlen generieren</button>
+            <button class="btn-check" onclick="checkAnswers()">✅ Eingaben prüfen</button>
+            <button class="btn-sol" onclick="showSolutions()">👁️ Lösungen einfügen</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Drucken</button>
+        </div>
+    </div>
+
+    <script>
+        const formatN = (val) => new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+        const formatN_noDec = (val) => new Intl.NumberFormat('de-DE').format(val);
+        function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        let sol = {};
+
+        function generateRandomData() {
+            // Reset inputs
+            document.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('correct', 'incorrect'); });
+            sol = {};
+
+            // ROW 1: Betriebsstoff
+            let k1_m = randomInt(2, 8), k1_f = randomInt(15, 30), k1_v = randomInt(1, 4), k1_vt = randomInt(1, 5);
+            let s1 = k1_m + k1_f + k1_v + k1_vt;
+            let t1 = s1 * randomInt(100, 500);
+
+            // ROW 2: Energie
+            let k2_m = randomInt(1, 8) * 1000, k2_f = randomInt(80, 150) * 1000, k2_v = randomInt(5, 15) * 1000, k2_vt = randomInt(5, 10) * 1000;
+            let s2 = k2_m + k2_f + k2_v + k2_vt;
+            let t2 = s2 * (randomInt(20, 80) / 100);
+
+            // ROW 3: Fremdinstandhaltung
+            let k3_m = randomInt(1, 4), k3_f = randomInt(5, 12), k3_v = randomInt(1, 4), k3_vt = randomInt(1, 3);
+            let s3 = k3_m + k3_f + k3_v + k3_vt;
+            let t3 = s3 * randomInt(1000, 3000);
+
+            // ROW 4: Kalk Abschreibung
+            let k4_m = randomInt(50, 150) * 1000, k4_f = randomInt(800, 1500) * 1000, k4_v = randomInt(100, 250) * 1000, k4_vt = randomInt(50, 150) * 1000;
+            let s4 = k4_m + k4_f + k4_v + k4_vt;
+            let t4 = s4 * (randomInt(10, 30) / 100);
+
+            // ROW 5: Miete
+            let k5_m = randomInt(50, 100) * 10, k5_f = randomInt(100, 250) * 10, k5_v = randomInt(10, 40) * 10, k5_vt = randomInt(10, 30) * 10;
+            let s5 = k5_m + k5_f + k5_v + k5_vt;
+            let t5 = s5 * randomInt(20, 80);
+
+            // ROW 6: Reisekosten
+            let k6_m = randomInt(1, 4), k6_f = randomInt(2, 6), k6_v = randomInt(2, 6), k6_vt = randomInt(4, 12);
+            let s6 = k6_m + k6_f + k6_v + k6_vt;
+            let t6 = s6 * randomInt(500, 2000);
+
+            // ROW 7: Versicherungen
+            let k7_m = randomInt(10, 20), k7_f = randomInt(50, 65), k7_v = randomInt(5, 12);
+            let k7_vt = 100 - k7_m - k7_f - k7_v;
+            let s7 = 100;
+            let t7 = s7 * randomInt(300, 1000);
+
+            // ROW 8: Gewerbesteuer
+            let k8_m = randomInt(1, 4), k8_f = randomInt(10, 22), k8_v = randomInt(4, 9), k8_vt = randomInt(1, 5);
+            let s8 = k8_m + k8_f + k8_v + k8_vt;
+            let t8 = s8 * randomInt(1000, 4000);
+
+            // FILL INFO TABLES
+            document.getElementById('t1').innerText = formatN(t1); document.getElementById('ct1').innerText = formatN(t1);
+            document.getElementById('k1_m').innerText = k1_m; document.getElementById('k1_f').innerText = k1_f; document.getElementById('k1_v').innerText = k1_v; document.getElementById('k1_vt').innerText = k1_vt;
+
+            document.getElementById('t2').innerText = formatN(t2); document.getElementById('ct2').innerText = formatN(t2);
+            document.getElementById('k2_m').innerText = formatN_noDec(k2_m) + " kwh"; document.getElementById('k2_f').innerText = formatN_noDec(k2_f) + " kwh"; document.getElementById('k2_v').innerText = formatN_noDec(k2_v) + " kwh"; document.getElementById('k2_vt').innerText = formatN_noDec(k2_vt) + " kwh";
+
+            document.getElementById('t3').innerText = formatN(t3); document.getElementById('ct3').innerText = formatN(t3);
+            document.getElementById('k3_m').innerText = k3_m; document.getElementById('k3_f').innerText = k3_f; document.getElementById('k3_v').innerText = k3_v; document.getElementById('k3_vt').innerText = k3_vt;
+
+            document.getElementById('t4').innerText = formatN(t4); document.getElementById('ct4').innerText = formatN(t4);
+            document.getElementById('k4_m').innerText = formatN_noDec(k4_m) + " €"; document.getElementById('k4_f').innerText = formatN_noDec(k4_f) + " €"; document.getElementById('k4_v').innerText = formatN_noDec(k4_v) + " €"; document.getElementById('k4_vt').innerText = formatN_noDec(k4_vt) + " €";
+
+            document.getElementById('t5').innerText = formatN(t5); document.getElementById('ct5').innerText = formatN(t5);
+            document.getElementById('k5_m').innerText = formatN_noDec(k5_m) + " qm"; document.getElementById('k5_f').innerText = formatN_noDec(k5_f) + " qm"; document.getElementById('k5_v').innerText = formatN_noDec(k5_v) + " qm"; document.getElementById('k5_vt').innerText = formatN_noDec(k5_vt) + " qm";
+
+            document.getElementById('t6').innerText = formatN(t6); document.getElementById('ct6').innerText = formatN(t6);
+            document.getElementById('k6_m').innerText = k6_m; document.getElementById('k6_f').innerText = k6_f; document.getElementById('k6_v').innerText = k6_v; document.getElementById('k6_vt').innerText = k6_vt;
+
+            document.getElementById('t7').innerText = formatN(t7); document.getElementById('ct7').innerText = formatN(t7);
+            document.getElementById('k7_m').innerText = k7_m + "%"; document.getElementById('k7_f').innerText = k7_f + "%"; document.getElementById('k7_v').innerText = k7_v + "%"; document.getElementById('k7_vt').innerText = k7_vt + "%";
+
+            document.getElementById('t8').innerText = formatN(t8); document.getElementById('ct8').innerText = formatN(t8);
+            document.getElementById('k8_m').innerText = k8_m; document.getElementById('k8_f').innerText = k8_f; document.getElementById('k8_v').innerText = k8_v; document.getElementById('k8_vt').innerText = k8_vt;
+
+            // CALCULATE SOLUTIONS
+            const c = (t, s, k) => formatN(Math.round((t / s) * k));
+            const c_pure = (t, s, k) => Math.round((t / s) * k);
+
+            sol['key1'] = `${k1_m} : ${k1_f} : ${k1_v} : ${k1_vt}`;
+            sol['s1_m'] = c(t1, s1, k1_m); sol['s1_f'] = c(t1, s1, k1_f); sol['s1_v'] = c(t1, s1, k1_v); sol['s1_vt'] = c(t1, s1, k1_vt);
+
+            sol['s2_m'] = c(t2, s2, k2_m); sol['s2_f'] = c(t2, s2, k2_f); sol['s2_v'] = c(t2, s2, k2_v); sol['s2_vt'] = c(t2, s2, k2_vt);
+
+            sol['key3'] = `${k3_m} : ${k3_f} : ${k3_v} : ${k3_vt}`;
+            sol['s3_m'] = c(t3, s3, k3_m); sol['s3_f'] = c(t3, s3, k3_f); sol['s3_v'] = c(t3, s3, k3_v); sol['s3_vt'] = c(t3, s3, k3_vt);
+
+            sol['s4_m'] = c(t4, s4, k4_m); sol['s4_f'] = c(t4, s4, k4_f); sol['s4_v'] = c(t4, s4, k4_v); sol['s4_vt'] = c(t4, s4, k4_vt);
+
+            sol['s5_m'] = c(t5, s5, k5_m); sol['s5_f'] = c(t5, s5, k5_f); sol['s5_v'] = c(t5, s5, k5_v); sol['s5_vt'] = c(t5, s5, k5_vt);
+
+            sol['key6'] = `${k6_m} : ${k6_f} : ${k6_v} : ${k6_vt}`;
+            sol['s6_m'] = c(t6, s6, k6_m); sol['s6_f'] = c(t6, s6, k6_f); sol['s6_v'] = c(t6, s6, k6_v); sol['s6_vt'] = c(t6, s6, k6_vt);
+
+            sol['key7'] = `${k7_m} : ${k7_f} : ${k7_v} : ${k7_vt}`;
+            sol['s7_m'] = c(t7, s7, k7_m); sol['s7_f'] = c(t7, s7, k7_f); sol['s7_v'] = c(t7, s7, k7_v); sol['s7_vt'] = c(t7, s7, k7_vt);
+
+            sol['key8'] = `${k8_m} : ${k8_f} : ${k8_v} : ${k8_vt}`;
+            sol['s8_m'] = c(t8, s8, k8_m); sol['s8_f'] = c(t8, s8, k8_f); sol['s8_v'] = c(t8, s8, k8_v); sol['s8_vt'] = c(t8, s8, k8_vt);
+
+            // TOTAL SUMS
+            let total_klr = t1 + t2 + t3 + t4 + t5 + t6 + t7 + t8;
+            sol['sum_klr'] = formatN(total_klr);
+
+            let sum_m = c_pure(t1, s1, k1_m) + c_pure(t2, s2, k2_m) + c_pure(t3, s3, k3_m) + c_pure(t4, s4, k4_m) + c_pure(t5, s5, k5_m) + c_pure(t6, s6, k6_m) + c_pure(t7, s7, k7_m) + c_pure(t8, s8, k8_m);
+            let sum_f = c_pure(t1, s1, k1_f) + c_pure(t2, s2, k2_f) + c_pure(t3, s3, k3_f) + c_pure(t4, s4, k4_f) + c_pure(t5, s5, k5_f) + c_pure(t6, s6, k6_f) + c_pure(t7, s7, k7_f) + c_pure(t8, s8, k8_f);
+            let sum_v = c_pure(t1, s1, k1_v) + c_pure(t2, s2, k2_v) + c_pure(t3, s3, k3_v) + c_pure(t4, s4, k4_v) + c_pure(t5, s5, k5_v) + c_pure(t6, s6, k6_v) + c_pure(t7, s7, k7_v) + c_pure(t8, s8, k8_v);
+            let sum_vt = c_pure(t1, s1, k1_vt) + c_pure(t2, s2, k2_vt) + c_pure(t3, s3, k3_vt) + c_pure(t4, s4, k4_vt) + c_pure(t5, s5, k5_vt) + c_pure(t6, s6, k6_vt) + c_pure(t7, s7, k7_vt) + c_pure(t8, s8, k8_vt);
+
+            sol['sum_m'] = formatN(sum_m);
+            sol['sum_f'] = formatN(sum_f);
+            sol['sum_v'] = formatN(sum_v);
+            sol['sum_vt'] = formatN(sum_vt);
+        }
+
+        function checkAnswers() {
+            document.querySelectorAll('input').forEach(input => {
+                input.classList.remove('correct', 'incorrect');
+                const userVal = input.value.trim().replace(/\s/g, '');
+                let solVal = sol[input.id] || "";
+                solVal = solVal.replace(/\s/g, ''); // Make spacing in ratios flexible
+
+                if (solVal === "") {
+                    input.classList.add('correct');
+                } else {
+                    if (userVal === solVal) input.classList.add('correct');
+                    else input.classList.add('incorrect');
+                }
+            });
+        }
+
+        function showSolutions() {
+            document.querySelectorAll('input').forEach(input => {
+                if (sol[input.id] !== undefined) {
+                    input.value = sol[input.id];
+                }
+                input.classList.remove('incorrect');
+                input.classList.add('correct');
+            });
+        }
+
+        generateRandomData();
+    </script>
+</body>
+
+</html>
